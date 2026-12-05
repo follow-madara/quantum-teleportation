@@ -1,0 +1,27 @@
+.qst-experiment{font:16px/1.6 system-ui,sans-serif;color:#202936;max-width:1280px;margin:auto;padding:24px}
+.qst-experiment *{box-sizing:border-box}
+.qst-experiment [hidden]{display:none!important}
+.qst-experiment>header h1{font-size:clamp(25px,4vw,36px);line-height:1.2}
+.qst-experiment [data-qst=navigation]{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0}
+.qst-experiment button{font:inherit;border:1px solid #aeb9c4;border-radius:5px;padding:8px 12px;background:white;color:inherit;cursor:pointer}
+.qst-experiment button:disabled{opacity:.5;cursor:default}
+.qst-experiment button:focus-visible,.qst-experiment summary:focus-visible{outline:3px solid #3971b9;outline-offset:3px}
+.qst-experiment [data-qst=navigation] button{font-size:12px;max-width:220px;text-align:left}
+.qst-experiment [data-qst=navigation] button[aria-current=step]{background:#244f83;color:white}
+.qst-experiment [data-qst=navigation] button[data-completed=true]{border-bottom:3px solid #176348}
+.qst-experiment .qst-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.qst-experiment .qst-chapter{background:#f1f5f9;border-left:3px solid #3971b9;padding:16px 22px}
+.qst-experiment .qst-chapter h2{font-size:24px;margin:6px 0}
+.qst-experiment [data-qst=progress]{font-size:13px;color:#526174}
+.qst-experiment [data-qst=goal]{font-weight:600}
+.qst-experiment [data-qst=hint]{font-size:14px;color:#425b75}
+.qst-experiment .qst-lab{border:0;border-top:1px solid #c8d1d9;padding:0;margin:25px 0 0;min-width:0}
+.qst-experiment .qst-lab>legend{font-size:13px;padding:0 12px;color:#526174}
+.qst-experiment .qst-lab:disabled{opacity:.65}
+.qst-experiment .state-transfer{padding:18px 0;max-width:none}
+.qst-experiment .qst-sources{padding:18px;border:1px solid #c8d1d9;border-radius:6px;font-size:14px}
+.qst-experiment .qst-sources li{margin:8px 0}
+.qst-experiment .qst-sources summary{cursor:pointer}
+@media(max-width:600px){.qst-experiment{padding:16px}.qst-experiment [data-qst=navigation]{max-height:160px;overflow:auto}.qst-experiment [data-qst=navigation] button{max-width:100%}}
+
+.qst-experiment.qst-paused *{animation-play-state:paused!important}
