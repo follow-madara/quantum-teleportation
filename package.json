@@ -1,1 +1,1 @@
-{"name":"quantum-teleportation-lab","version":"0.1.0","private":true,"type":"module","scripts":{"test":"node tests/physics.test.js && node --test tests/state-transfer-*.test.js","start":"node server.mjs"}}
+{"name":"quantum-teleportation-lab","version":"0.1.0","private":true,"type":"module","scripts":{"test":"node tests/physics.test.js && node --test tests/state-transfer-*.test.js tests/cv.test.js tests/experiment-*.test.js","start":"node server.mjs"}}

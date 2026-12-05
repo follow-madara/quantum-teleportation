@@ -29,7 +29,14 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
   const waits = new Map();
   host.innerHTML = `<div class="qst">
     <a class="qst-skip" href="#lab-action-${instanceId}">Перейти к действию эксперимента</a>
-    <header class="qst-header"><a href="quantum-state-transfer.html" class="qst-brand"><span aria-hidden="true">Q</span>Quantum State Transfer</a><a href="./" class="qst-legacy">Симулятор со сферами Блоха</a></header>
+    <header class="qst-header">
+      <a href="quantum-state-transfer.html" class="qst-brand"><span aria-hidden="true">Q</span>Quantum State Transfer</a>
+      <nav class="qst-lab-links" aria-label="Другие эксперименты">
+        <a class="qst-legacy" href="cv-teleportation.html">Телепортация изображения</a>
+        <a class="qst-legacy" href="tomography.html">Томография</a>
+        <a class="qst-legacy" href="./">Симулятор со сферами Блоха</a>
+      </nav>
+    </header>
     <nav class="qst-stages" aria-label="Этапы эксперимента">${content.stages.map(stage => `<button type="button" data-stage="${stage.id}"><span class="qst-stage-number">0${stage.id}</span>${stage.navLabel}</button>`).join('')}</nav>
     <section class="qst-heading"><p class="qst-kicker" data-stage-label></p><h1 data-title></h1><p data-intro></p></section>
     <div class="qst-layout">

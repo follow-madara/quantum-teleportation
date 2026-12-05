@@ -56,6 +56,8 @@ body { margin: 0; }
 .qst-brand { display: inline-flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 600; letter-spacing: -.4px; }
 .qst-brand > span { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid #8c9a91; border-radius: 50%; font-size: 19px; font-weight: 400; }
 .qst-legacy { font-size: 12px; color: #b4bdb7 !important; }
+.qst-lab-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.qst-lab-links a { display: flex; align-items: center; min-height: 44px; }
 .qst-stages { display: flex; align-items: stretch; gap: 6px; border-block-end: 1px solid var(--qst-line); overflow-x: auto; }
 .qst-stages button { flex: 1; min-width: max-content; padding: 16px 12px; border: 0; border-radius: 0; background: transparent; color: #a6b1aa; text-align: start; border-block-end: 2px solid transparent; }
 .qst-stage-number { color: #88958d; font-size: 11px; margin-inline-end: 10px; font-variant-numeric: tabular-nums; }
