@@ -241,8 +241,8 @@ fidelity. Линии показывают схему корреляций ист
 
 [Все пять этапов, мобильная версия и прежний симулятор](docs/screenshots/README.md).
 
-![Классическая передача](docs/screenshots/stage-1-classical-desktop.png)
+![Новый интерфейс лаборатории](docs/screenshots/redesign-overview-desktop.png)
 
-![Перенос запутанности](docs/screenshots/stage-4-swapping-desktop.png)
+![Перенос запутанности в обновлённом интерфейсе](docs/screenshots/redesign-swapping-desktop.png)
 
 Инструкции агентам находятся в [AGENTS.md](AGENTS.md). Порядок получения скриншотов и оформления визуальных изменений описан в [SKILL.md](SKILL.md).
