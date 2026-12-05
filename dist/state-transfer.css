@@ -196,3 +196,8 @@ body { margin: 0; }
 .qst meter::-webkit-meter-optimum-value { background: #bacab2; }
 .qst meter::-moz-meter-bar { background: #bacab2; }
 .qst .qst-primary { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+
+.qst-experiment-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: 12px; }
+.qst-experiment-nav a { display: inline-flex; align-items: center; min-height: 44px; color: #b4bdb7; }
+.qst-experiment-nav [aria-current='page'] { color: #edf0eb; text-decoration: underline; text-underline-offset: 7px; }
+@media (max-width: 800px) { .qst-experiment-nav { width: 100%; gap: 2px 14px; } }
