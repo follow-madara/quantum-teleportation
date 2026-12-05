@@ -1,9 +1,10 @@
 import {StateTransferExperiment} from './state-transfer-experiment.js';
 import {stateTransferContent as content} from './state-transfer-content.js';
 import {protocolMetrics} from './state-transfer-physics.js';
-import {createStateTransferScene} from './state-transfer-scene.js';
+import {createStateTransferScene, SCENE_VIEWS} from './state-transfer-scene.js';
 
-const percent = value => value == null ? '—' : `${(Math.max(0, Math.min(1, value)) * 100).toFixed(1)}%`;
+const percentFormat = new Intl.NumberFormat('ru-RU', {style: 'percent', maximumFractionDigits: 1});
+const percent = value => value == null ? '—' : percentFormat.format(Math.max(0, Math.min(1, value)));
 const phases = ['prepared', 'measured', 'transmitted', 'corrected', 'verified'];
 const actions = ['prepare', 'measure', 'message', 'correct', 'verify'];
 const actionTitles = ['Подготовить', 'Измерить', 'Отправить биты', 'Применить', 'Проверить'];
@@ -15,25 +16,50 @@ function choices(values) {
   return values.map(([value, text]) => `<option value="${value}">${text}</option>`).join('');
 }
 
-export function mountStateTransfer(host) {
+let instanceCount = 0;
+
+export function mountStateTransfer(host, {syncUrl = false} = {}) {
+  const instanceId = ++instanceCount;
+  const requestedStage = syncUrl ? Number(new URL(location.href).searchParams.get('stage')) : 1;
+  const initialStage = Number.isInteger(requestedStage) && requestedStage >= 1 && requestedStage <= 5 ? requestedStage : 1;
+  let urlStage = 1;
   const lifecycle = new AbortController();
   const experiment = new StateTransferExperiment();
   let scene = null, destroyed = false, busy = '', generation = 0, history = [], lastId = null;
   const waits = new Map();
   host.innerHTML = `<div class="qst">
-    <header class="qst-header"><a href="./">← Симулятор со сферами Блоха</a><span>Интерактивная квантовая лаборатория</span></header>
-    <nav class="qst-stages" aria-label="Этапы эксперимента">${content.stages.map(stage => `<button type="button" data-stage="${stage.id}">${stage.id}. ${stage.title}</button>`).join('')}</nav>
-    <section class="qst-heading"><div><p class="qst-kicker">Quantum State Transfer</p><h1 data-title></h1><p data-intro></p></div>
-      <label>Режим<select name="mode">${choices(Object.entries(content.modes).map(([key, mode]) => [key, mode.title]))}</select></label></section>
+    <a class="qst-skip" href="#lab-action-${instanceId}">Перейти к действию эксперимента</a>
+    <header class="qst-header"><a href="quantum-state-transfer.html" class="qst-brand"><span aria-hidden="true">Q</span>Quantum State Transfer</a><a href="./" class="qst-legacy">Симулятор со сферами Блоха</a></header>
+    <nav class="qst-stages" aria-label="Этапы эксперимента">${content.stages.map(stage => `<button type="button" data-stage="${stage.id}"><span class="qst-stage-number">0${stage.id}</span>${stage.navLabel}</button>`).join('')}</nav>
+    <section class="qst-heading"><p class="qst-kicker" data-stage-label></p><h1 data-title></h1><p data-intro></p></section>
     <div class="qst-layout">
-      <aside class="qst-settings"><h2>Установка</h2>
+      <section class="qst-guide" aria-labelledby="guide-title-${instanceId}"><p class="qst-kicker">Ваш следующий шаг</p><h2 id="guide-title-${instanceId}" data-next-title></h2><p class="qst-next-help" data-next-help></p>
+        <label data-classical class="qst-quick-basis">Базис измерения<select data-basis-quick aria-label="Базис следующего измерения">${choices(['X', 'Y', 'Z'].map(x => [x, x]))}</select></label>
+        <ol class="qst-progress" aria-label="Ход протокола">${actionTitles.map((title, i) => `<li data-progress="${i}"><span aria-hidden="true"></span><span class="qst-sr-only">${title}</span></li>`).join('')}</ol>
+        <button type="button" class="qst-primary" data-action="next" id="lab-action-${instanceId}">Подготовить кубит <span aria-hidden="true">→</span></button>
+        <div class="qst-small-actions"><button type="button" data-action="pause">Пауза</button><button type="button" data-action="reset">Начать заново</button></div>
+        <p data-status role="status" aria-live="polite" aria-atomic="true">Подготовьте кубит для первого опыта.</p>
+        <p data-forced class="qst-notice" hidden>Выбран фиксированный исход. Это разбор отдельной ветви.</p>
+
+      </section>
+      <section class="qst-workbench" aria-label="Лабораторная установка">
+        <div class="qst-scene-toolbar"><span>Лабораторная установка</span><div class="qst-views" role="group" aria-label="Ракурс камеры">${SCENE_VIEWS.map(view => `<button type="button" data-view="${view.id}" ${view.swapping ? 'data-swapping' : ''} aria-pressed="${view.id === 'overview'}">${view.label}</button>`).join('')}</div></div>
+        <div class="qst-scene" data-scene></div>
+        <div class="qst-scene-caption"><span data-scene-caption>Подготовьте установку</span><span>Блоки оборудования можно переключать нажатием</span></div>
+        <div class="qst-metrics"><div><span data-fidelity-label>Точность восстановления</span><strong data-fidelity>—</strong></div><div><span>Шанс регистрации</span><strong data-success-probability>100%</strong></div><div><span>Результат Алисы</span><strong data-outcome>—</strong></div><div><span>Сообщение у Боба</span><strong data-message>Ожидание</strong></div></div>
+      </section>
+    </div>
+    <div class="qst-explore">
+      <details class="qst-disclosure" data-settings><summary><span>Изменить установку<small>Оборудование, состояние и шум</small></span><span aria-hidden="true">+</span></summary><div class="qst-settings"><div class="qst-state-controls">
+        <label>Режим эксперимента<select name="mode">${choices(Object.entries(content.modes).map(([key, mode]) => [key, mode.title]))}</select></label>
+
         <div class="qst-profiles"><button type="button" data-action="ideal">Идеальная</button><button type="button" data-action="limited">С потерями</button></div>
         <label data-input-state>Входной кубит<select name="input" data-config>${choices([['unknown', 'Неизвестное чистое состояние'], ['0', '|0⟩'], ['1', '|1⟩'], ['+', '|+⟩'], ['i', '|+i⟩']])}</select></label>
         <button type="button" data-action="new-input" data-input-state>Новое неизвестное состояние</button>
         <label data-classical>Базис измерения<select name="basis" data-config>${choices(['X', 'Y', 'Z'].map(x => [x, x]))}</select></label>
-        <fieldset class="qst-equipment"><legend>Подключение оборудования</legend>${Object.entries(equipmentTitles).map(([key, title]) => `<label ${key !== 'classicalChannel' ? 'data-quantum' : ''}><input type="checkbox" name="${key}" data-equipment checked>${title}</label>`).join('')}</fieldset>
-        <details open><summary>Шум и физические ограничения</summary>
-          <p class="qst-muted">Параметры учебной модели</p>
+        </div><fieldset class="qst-equipment"><legend>Подключение оборудования</legend>${Object.entries(equipmentTitles).map(([key, title]) => `<label ${key !== 'classicalChannel' ? 'data-quantum' : ''}><input type="checkbox" name="${key}" data-equipment checked>${title}</label>`).join('')}</fieldset>
+        <details class="qst-noise"><summary>Шум и физические ограничения</summary>
+          <p class="qst-muted">Параметры учебной модели</p><div class="qst-noise-grid">
           <label>Шум на кубите Боба<select name="noise" data-config>${choices([['none', 'Без шума'], ['phase', 'Дефазирование'], ['damping', 'Амплитудное затухание'], ['depolarizing', 'Деполяризация']])}</select></label>
           <label>Сила шума p <output data-output="strength">0%</output><input type="range" name="strength" data-config min="0" max="1" step="0.01" value="0"></label>
           <label data-quantum>Качество пары A–B <output data-output="quality">100%</output><input type="range" name="quality" data-config min="0" max="1" step="0.01" value="1"></label>
@@ -43,12 +69,10 @@ export function mountStateTransfer(host) {
           <label>Количество детекторов<input type="number" name="detectors" data-config min="1" max="4" step="1" value="2"></label>
           <label>Эффективность измерения<input type="number" name="bellEfficiency" data-config min="0" max="1" step="0.05" value="1"></label>
           <label>Длительность, условные единицы<input type="number" name="duration" data-config min="0" max="100000" value="0"></label>
-        </details>
-      </aside>
-      <section class="qst-workbench" aria-label="Эксперимент">
-        <div class="qst-scene" data-scene></div>
-        <div class="qst-scene-caption"><span data-scene-caption>Подготовьте установку</span><span>Нажмите на блок оборудования для подключения</span></div>
-        <div class="qst-metrics"><div><span data-fidelity-label>Fidelity состояния</span><strong data-fidelity>—</strong></div><div><span>Вероятность регистрации</span><strong data-success-probability>100.0%</strong></div><div><span>Результат Алисы</span><strong data-outcome>—</strong></div><div><span>Сообщение у Боба</span><strong data-message>Ожидание</strong></div></div>
+        </div></details>
+
+      </div></details>
+      <details class="qst-disclosure" data-manual><summary><span>Управлять вручную<small>Выбрать ветвь и коррекцию</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body">
         <div class="qst-protocol" aria-label="Действия протокола">${actions.map((action, index) => `<button type="button" data-action="${action}">${actionTitles[index]}</button>`).join('')}</div>
         <div class="qst-run-settings">
           <label>Исход измерения<select name="outcome">${choices([['random', 'Случайный'], ['0', '00'], ['1', '01'], ['2', '10'], ['3', '11']])}</select></label>
@@ -56,16 +80,18 @@ export function mountStateTransfer(host) {
           <label data-swapping>Проверка пары<select name="verification">${choices([['target', 'Проекция на Φ+'], ['joint', 'Совместные измерения']])}</select></label>
           <div class="qst-bases" data-joint><label>Базис C<select name="basisC">${choices(['X', 'Y', 'Z'].map(x => [x, x]))}</select></label><label>Базис B<select name="basisB">${choices(['X', 'Y', 'Z'].map(x => [x, x]))}</select></label></div>
         </div>
-        <div class="qst-run"><button type="button" class="qst-primary" data-action="single">Одиночный запуск</button><label>N<input type="number" name="count" value="100" min="1" max="5000" step="1"></label><button type="button" data-action="series">Серия испытаний</button><button type="button" data-action="pause">Пауза</button><button type="button" data-action="reset">Сброс</button></div>
-        <label class="qst-check" data-input-state><input type="checkbox" name="uniform" checked>Новые равномерно распределённые входы в серии</label>
-        <p data-forced class="qst-notice" hidden>Выбран фиксированный исход. Это условный разбор ветви, статистика исходов задана выбором.</p>
-        <p data-status role="status" aria-live="polite">Выберите оборудование и подготовьте систему.</p>
+        <button type="button" data-action="single">Выполнить протокол автоматически</button>
+      </div></details>
+      <details class="qst-disclosure" data-series-panel><summary><span>Сравнить серию попыток<small>Средняя точность и статистика измерений</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body">
+        <div class="qst-run"><label>Количество попыток<input type="number" name="count" value="100" min="1" max="5000" step="1"></label><button type="button" data-action="series">Запустить серию</button></div>
+        <label class="qst-check" data-input-state><input type="checkbox" name="uniform" checked>Новое случайное состояние в каждой попытке</label>
         <div class="qst-events" data-events aria-label="Последние события"></div>
         <section class="qst-statistics" data-statistics hidden><h2>Статистика серии</h2><p data-series-summary></p><div data-outcome-counts></div><table data-joint-table hidden><caption>Совместные исходы C и B</caption><thead><tr><th>C / B</th><th>0</th><th>1</th></tr></thead><tbody><tr><th>0</th><td data-joint-count="0">0</td><td data-joint-count="1">0</td></tr><tr><th>1</th><td data-joint-count="2">0</td><td data-joint-count="3">0</td></tr></tbody></table></section>
-      </section>
-      <section class="qst-education"><h2>Что происходит</h2><p data-why></p><div class="qst-principle"><h3>Физический принцип</h3><p data-principle></p></div><h3>Практический смысл</h3><p data-practical></p><ol data-steps></ol><p data-mode-explanation></p></section>
+      </div></details>
+      <details class="qst-disclosure qst-education"><summary><span>Разобраться в физике<small>Почему это работает и где применяется</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body"><h2>Что происходит</h2><p data-why></p><h3>Физический принцип</h3><p data-principle></p><h3>Практический смысл</h3><p data-practical></p><ol data-steps></ol><p data-mode-explanation></p></div></details>
     </div>
     <details class="qst-reference"><summary>Допущения, научная справка и источники</summary><div data-reference></div><h3>Коррекции по результату измерения</h3><ul>${content.corrections.map(c => `<li>${c.bits} → ${c.title}</li>`).join('')}</ul><ul>${content.sources.map(source => `<li><a href="${source.url}" target="_blank" rel="noreferrer">${source.title}</a></li>`).join('')}</ul><p>Время в учебной модели задаётся отдельно от шума. Плавные переходы иллюстрируют дискретные действия установки.</p><p data-diagnostic></p></details>
+    <footer class="qst-footer"><span>Учебная модель · три и четыре кубита</span></footer>
   </div>`;
   const $ = selector => host.querySelector(selector);
   const field = name => $(`[name="${name}"]`);
@@ -75,7 +101,10 @@ export function mountStateTransfer(host) {
   $('[data-reference]').innerHTML = [...content.assumptions, ...content.references].map(block => `<section><h3>${block.title}</h3><p>${block.text}</p></section>`).join('');
 
   function error(error) {
-    text('[data-status]', error instanceof RangeError ? 'Проверьте параметры или выберите физически возможный исход.' : `Действие недоступно. ${error.message}`);
+    const rangeMessage = error.message.toLowerCase().includes('outcome')
+      ? 'Этот исход невозможен для выбранного состояния. Выберите «Случайный» исход или другое входное состояние.'
+      : 'Проверьте выделенное поле. Укажите значение в допустимом диапазоне.';
+    text('[data-status]', error instanceof RangeError ? rangeMessage : `Действие недоступно. ${error.message}`);
   }
 
   function cancelAnimation() {
@@ -111,8 +140,17 @@ export function mountStateTransfer(host) {
   function configure(clearHistory = true) {
     if (busy) return;
     const detectors = Number(field('detectors').value);
-    for (const input of host.querySelectorAll('input[type="number"]')) {
-      if (!input.checkValidity()) throw new RangeError('Invalid input');
+    for (const input of host.querySelectorAll('input[type="number"][data-config]')) {
+      if (!input.checkValidity()) {
+        for (let section = input.closest('details'); section; section = section.parentElement.closest('details')) {
+          section.open = true;
+        }
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        input.reportValidity();
+        throw new RangeError('Invalid input');
+      }
+      input.removeAttribute('aria-invalid');
     }
     const snapshot = experiment.snapshot;
     if (snapshot.trial && snapshot.trial.phase !== 'verified') experiment.reset();
@@ -136,6 +174,7 @@ export function mountStateTransfer(host) {
     scene?.destroy();
     scene = null;
     $('[data-scene]').replaceChildren();
+    host.querySelectorAll('[data-view]').forEach(view => view.setAttribute('aria-pressed', view.dataset.view === 'overview' ? 'true' : 'false'));
     try {
       scene = createStateTransferScene($('[data-scene]'), {onToggle(key) {
         const control = field(key);
@@ -170,7 +209,7 @@ export function mountStateTransfer(host) {
     for (const [key, enabled] of Object.entries(config.equipment)) field(key).checked = enabled;
     host.querySelectorAll('[data-stage]').forEach(button => {
       button.setAttribute('aria-current', Number(button.dataset.stage) === stage ? 'step' : 'false');
-      button.disabled = Boolean(busy);
+      button.disabled = Boolean(busy) || !active;
     });
     for (const [selector, show] of [['[data-quantum]', quantum], ['[data-classical]', !quantum], ['[data-swapping]', swapping], ['[data-input-state]', !swapping], ['[data-joint]', swapping && field('verification').value === 'joint']]) {
       host.querySelectorAll(selector).forEach(node => { node.hidden = !show; });
@@ -185,7 +224,9 @@ export function mountStateTransfer(host) {
       outcomeOptions[1].text = '00';
       outcomeOptions[2].text = '01';
     }
-    text('[data-title]', chapter.title);
+    text('[data-title]', chapter.headline);
+    text('[data-stage-label]', chapter.title);
+    $('[data-basis-quick]').value = config.basis;
     text('[data-intro]', chapter.what);
     text('[data-why]', chapter.why);
     text('[data-principle]', chapter.principle);
@@ -195,28 +236,52 @@ export function mountStateTransfer(host) {
     $('[data-steps]').innerHTML = chapter.steps.map(step => `<li ${step.id === actions[Math.max(0, currentIndex)] ? 'aria-current="step"' : ''}><strong>${step.title}</strong><p>${step.text}</p></li>`).join('');
     let successProbability = protocolMetrics(config.hardware).successProbability;
     if (quantum && !config.equipment.bellMeasurement) successProbability = 0;
-    text('[data-fidelity-label]', swapping ? 'Fidelity пары к Φ+' : 'Fidelity состояния');
+    text('[data-fidelity-label]', series ? 'Средняя точность' : swapping ? 'Точность пары' : 'Точность восстановления');
     text('[data-fidelity]', percent(series?.meanFidelity ?? result?.fidelity));
     text('[data-success-probability]', percent(result?.successProbability ?? successProbability));
     text('[data-outcome]', trial?.outcome == null ? '—' : trial.outcome.toString(2).padStart(quantum ? 2 : 1, '0'));
-    text('[data-message]', trial?.messageReceived ? 'Получено' : phase ? 'Не получено' : 'Ожидание');
+    text('[data-message]', trial?.messageReceived ? 'Доставлено' : phase ? 'Не доставлено' : 'Ожидание');
     text('[data-scene-caption]', phase ? phaseTitles[currentIndex] : quantum ? 'Подготовьте запутанный ресурс' : 'Измерьте один экземпляр неизвестного состояния');
     text('[data-diagnostic]', result?.success ? `Длительность ${result.duration} усл. ед. Fidelity фактической ветви для разбора симулятором ${percent(result.conditionalFidelity)}. При недоступном сообщении эта ветвь неизвестна получателю.` : 'При потерях состояние и его fidelity не определены.');
     for (const [index, action] of actions.entries()) {
       const allowed = index === 0 ? !phase || phase === 'verified' : currentIndex === index - 1;
       $(`[data-action="${action}"]`).disabled = Boolean(busy) || !active || !allowed;
     }
-    for (const input of host.querySelectorAll('[data-config], [data-equipment], [name="mode"]')) input.disabled = Boolean(busy);
-    field('classicalChannel').disabled = busy === 'series';
-    for (const name of ['outcome', 'correction', 'verification', 'basisC', 'basisB', 'uniform', 'count']) field(name).disabled = Boolean(busy);
+    for (const input of host.querySelectorAll('[data-config], [data-equipment], [name="mode"]')) input.disabled = Boolean(busy) || !active;
+    field('classicalChannel').disabled = busy === 'series' || !active;
+    for (const name of ['outcome', 'correction', 'verification', 'basisC', 'basisB', 'uniform', 'count']) field(name).disabled = Boolean(busy) || !active;
     for (const action of ['single', 'series', 'ideal', 'limited', 'new-input']) $(`[data-action="${action}"]`).disabled = Boolean(busy) || !active;
     $('[data-action="reset"]').disabled = Boolean(busy);
     $('[data-action="pause"]').disabled = snapshot.status === 'new';
     $('[data-action="pause"]').textContent = active ? 'Пауза' : 'Продолжить';
+    const nextIndex = phase === 'verified' ? 0 : currentIndex + 1;
+    const nextLabels = [quantum ? 'Подготовить систему' : 'Подготовить кубит',
+      quantum ? 'Измерить кубиты Алисы' : 'Измерить кубит', 'Отправить результат',
+      quantum ? 'Применить коррекцию' : 'Подготовить кубит Боба', 'Проверить состояние'];
+    const protocolChapter = content.stages[{classical: 0, teleportation: 2, swapping: 3}[mode]];
+    const nextStep = chapter.steps.find(step => step.id === actions[nextIndex])
+      ?? protocolChapter.steps.find(step => step.id === actions[nextIndex]);
+    text('[data-next-title]', phase === 'verified' ? 'Опыт завершён' : (nextStep?.title ?? nextLabels[nextIndex]));
+    text('[data-next-help]', phase === 'verified' ? 'Повторите опыт с другим состоянием или сравните серию попыток ниже.' : (nextStep?.text ?? chapter.what));
+    $('[data-action="next"]').innerHTML = `${phase === 'verified' ? 'Повторить опыт' : nextLabels[nextIndex]} <span aria-hidden="true">→</span>`;
+    $('[data-action="next"]').disabled = Boolean(busy) || !active;
+    $('[data-basis-quick]').disabled = Boolean(busy) || !active;
+    host.querySelectorAll('[data-progress]').forEach((item, index) => {
+      item.dataset.complete = index <= currentIndex;
+      if (index === nextIndex && phase !== 'verified') item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
+    });
+
     for (const output of host.querySelectorAll('[data-output]')) output.textContent = percent(Number(field(output.dataset.output).value));
     $('[data-forced]').hidden = field('outcome').value === 'random';
-    if (result) text('[data-status]', verdict(result));
-    else if (phase) text('[data-status]', trial.success === false ? 'Событие не зарегистрировано. Продолжите до проверки либо подготовьте новую попытку после сброса.' : `${phaseTitles[currentIndex]}. Выполните следующее действие протокола.`);
+    if (series) {
+      if (series.completed || series.interrupted) text('[data-status]', `${series.completed ? 'Серия завершена.' : 'Серия остановлена.'} Зарегистрировано ${series.successes} из ${series.attempts} попыток. Средняя точность ${percent(series.meanFidelity)}.`);
+      else if (series.attempts % Math.max(10, Math.floor(series.requested / 10)) === 0) text('[data-status]', `Выполнено ${series.attempts} из ${series.requested} попыток…`);
+    } else if (busy === 'series') text('[data-status]', 'Запускаем серию…');
+    else if (result) text('[data-status]', verdict(result));
+    else if (!phase) text('[data-status]', 'Каждая попытка начинается с новой системы.');
+    else text('[data-status]', trial.success === false ? 'Событие не зарегистрировано. Выполните проверку, чтобы завершить попытку.' : `${phaseTitles[currentIndex]}. Выполните следующее действие протокола.`);
+    if (!active) text('[data-status]', 'Опыт приостановлен. Нажмите «Продолжить», чтобы выполнить следующий шаг.');
     if (result && phase === 'verified' && result.id !== lastId) {
       lastId = result.id;
       const kind = !result.success ? 'lost' : result.jointOutcome !== null ? 'joint' : result.verificationPassed ? 'passed' : 'failed';
@@ -241,8 +306,17 @@ export function mountStateTransfer(host) {
     scene?.update(snapshot);
   }
 
-  const unsubscribe = experiment.subscribe(({snapshot}) => render(snapshot));
+  const unsubscribe = experiment.subscribe(({snapshot}) => {
+    if (syncUrl && snapshot.stage !== urlStage) {
+      const url = new URL(location.href);
+      url.searchParams.set('stage', snapshot.stage);
+      window.history.replaceState(null, '', url);
+      urlStage = snapshot.stage;
+    }
+    render(snapshot);
+  });
   experiment.init();
+  if (initialStage !== 1) experiment.setStage(initialStage);
   configure();
   rebuildScene();
   render(experiment.snapshot);
@@ -255,13 +329,13 @@ export function mountStateTransfer(host) {
     const settings = options();
     try {
       experiment.prepare();
-      if (!await delay(450) || token !== generation) return;
+      if (!await delay(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450) || token !== generation) return;
       experiment.measure(settings);
-      if (!await delay(650) || token !== generation) return;
+      if (!await delay(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650) || token !== generation) return;
       experiment.sendMessage();
-      if (!await delay(1400) || token !== generation) return;
+      if (!await delay(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1400) || token !== generation) return;
       experiment.correct(settings);
-      if (!await delay(450) || token !== generation) return;
+      if (!await delay(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450) || token !== generation) return;
       experiment.verify(settings);
     } finally {
       busy = '';
@@ -271,7 +345,11 @@ export function mountStateTransfer(host) {
 
   async function series() {
     const count = Number(field('count').value);
-    if (!Number.isSafeInteger(count) || count < 1 || count > 5000) throw new RangeError('Invalid series size');
+    if (!Number.isSafeInteger(count) || count < 1 || count > 5000) {
+      field('count').focus();
+      field('count').reportValidity();
+      throw new RangeError('Invalid series size');
+    }
     experiment.reset();
     busy = 'series';
     render(experiment.snapshot);
@@ -286,7 +364,10 @@ export function mountStateTransfer(host) {
   host.addEventListener('change', event => {
     const control = event.target;
     try {
-      if (control.name === 'mode') {
+      if (control.matches('[data-basis-quick]')) {
+        field('basis').value = control.value;
+        configure();
+      } else if (control.name === 'mode') {
         experiment.setMode(control.value);
         clearResults();
         rebuildScene();
@@ -306,12 +387,21 @@ export function mountStateTransfer(host) {
     try {
       if (button.dataset.stage) {
         experiment.setStage(Number(button.dataset.stage));
+        $('[data-settings]').open = [2, 5].includes(Number(button.dataset.stage));
         clearResults();
         rebuildScene();
         render(experiment.snapshot);
         return;
       }
-      const action = button.dataset.action;
+      if (button.dataset.view) {
+        scene?.setView(button.dataset.view, {immediate: event.detail === 0});
+        host.querySelectorAll('[data-view]').forEach(view => view.setAttribute('aria-pressed', view === button ? 'true' : 'false'));
+        return;
+      }
+      const phase = experiment.snapshot.trial?.phase;
+      const action = button.dataset.action === 'next'
+        ? actions[phase === 'verified' ? 0 : phases.indexOf(phase) + 1]
+        : button.dataset.action;
       if (action === 'pause') {
         cancelAnimation();
         if (experiment.snapshot.status === 'active') { experiment.pause(); scene?.pause(); }
@@ -334,6 +424,7 @@ export function mountStateTransfer(host) {
         for (const key of Object.keys(equipmentTitles)) field(key).checked = true;
         configure();
       } else if (action === 'prepare') {
+        if (experiment.snapshot.series) experiment.reset();
         if (field('input').value === 'unknown' && experiment.snapshot.mode !== 'swapping') configure(false);
         experiment.prepare();
       } else if (action === 'measure') experiment.measure(options());
@@ -341,6 +432,14 @@ export function mountStateTransfer(host) {
       else if (action === 'correct') experiment.correct(options());
       else if (action === 'verify') experiment.verify(options());
     } catch (reason) { error(reason); }
+  }, {signal: lifecycle.signal});
+
+  host.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && event.target.matches('[data-view]')) {
+      scene?.setView('overview', {immediate: true});
+      host.querySelectorAll('[data-view]').forEach(view => view.setAttribute('aria-pressed', view.dataset.view === 'overview' ? 'true' : 'false'));
+      $('[data-view="overview"]').focus();
+    }
   }, {signal: lifecycle.signal});
 
   document.addEventListener('visibilitychange', () => {

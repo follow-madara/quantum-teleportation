@@ -1,40 +1,277 @@
-import {reduced,bloch} from './physics.js';
-const $=id=>document.getElementById(id),DURATION=52;
-const chapters=[{start:0,step:0,name:'Подготовка',text:'Алиса выбирает состояние синего кубита. В конце оно должно восстановиться у Боба.'},{start:6,step:0,name:'Запутанная пара',text:'У Алисы и Боба по половине запутанной пары. Отдельно каждый из этих кубитов пока не имеет определённого направления.'},{start:14,step:1,name:'Операция CNOT',text:'Алиса связывает исходный кубит со своей половиной пары. Операция действует только на её два кубита.'},{start:21,step:2,name:'Операция Адамара',text:'Алиса применяет H к исходному кубиту. Это подготавливает систему к измерению.'},{start:28,step:3,name:'Измерение',text:'В этом запуске Алиса получила 11. Исходное состояние у неё уничтожено; два обычных бита задают инструкцию Бобу.'},{start:36,step:4,name:'Передача битов',text:'11 передаётся по обычному каналу. До получения этих битов Боб не знает, какая коррекция нужна.'},{start:43,step:5,name:'Восстановление',text:'Боб выполняет X, затем Z. При идеальных условиях его состояние теперь совпадает с исходным.'}];
-export function createGuided({settings,stepTo,refresh,openLab}){
- let time=0,playing=false,speed=1,lastTimestamp=null,lastStep=0,latest=null,active=false,chosen='tilted';
- const panel=document.querySelector('.scene-panel');
- const tools=document.createElement('div');tools.id='filmTools';tools.className='film-only';tools.innerHTML='<div class="film-state"><span>Передать</span><div><button data-film-state="up">↑ Вверх</button><button data-film-state="side">→ В сторону</button><button data-film-state="tilted">↗ Под углом</button></div></div><div class="film-noise"><label><input id="filmNoiseToggle" type="checkbox">Фазовый шум</label><div id="filmNoiseAmount" hidden><input id="filmNoise" aria-label="Сила фазового шума" class="purple" type="range" min="0" max="100" value="70"><span id="filmNoiseValue">70%</span></div></div>';panel.prepend(tools);
- const operation=document.createElement('div');operation.id='filmOperation';operation.className='film-only';$('scene').append(operation);
- const packet=document.createElement('div');packet.id='filmBits';packet.className='film-only';packet.textContent='11';$('scene').append(packet);
- const caption=document.createElement('div');caption.id='filmCaption';caption.className='film-only';caption.setAttribute('aria-live','off');caption.innerHTML='<span id="filmChapter"></span><p id="filmSubtitle"></p>';panel.append(caption);
- const player=document.createElement('div');player.id='filmPlayer';player.className='film-only';player.innerHTML='<button id="filmPlay" class="primary" aria-label="Воспроизвести анимацию">Смотреть</button><button id="filmReplay" class="quiet" aria-label="Повторить с начала">↺</button><input id="filmSeek" aria-label="Позиция воспроизведения" type="range" min="0" max="52" step="0.1" value="0"><span id="filmClock">0:00 / 0:52</span><select id="filmSpeed" aria-label="Скорость воспроизведения"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>';panel.append(player);
- const navigation=document.createElement('div');navigation.id='filmChapters';navigation.className='film-only';navigation.innerHTML=[['Подготовка',0],['Операции',14],['Измерение',28],['Классические биты',36],['Результат',43]].map(([name,t])=>`<button data-film-time="${t}">${name}</button>`).join('');panel.append(navigation);
- const end=document.createElement('div');end.id='filmResult';end.className='film-only';end.innerHTML='<div><span>Исходное состояние</span><canvas id="filmInput" width="180" height="120"></canvas></div><div><span>Состояние Боба</span><canvas id="filmOutput" width="180" height="120"></canvas></div><div class="film-score"><strong id="filmFidelity">100%</strong><span>Средняя точность передачи</span><button id="filmTryNoise" class="text-button">Повторить с шумом</button></div>';panel.append(end);
- const note=document.createElement('details');note.id='filmDetails';note.className='film-only';note.innerHTML='<summary>Что именно показывает анимация</summary><p>Это интерактивная визуализация расчётной модели. Плавные переходы иллюстрируют дискретные операции протокола, а не физическое движение кубитов.</p><p>Для непрерывного рассказа выбран исход измерения 11. В этой модели он имеет вероятность 25%. После измерения сцена показывает состояние, условное на этот исход. До получения битов Боб не знает эту ветвь.</p><p>Шум действует на кубит Боба до операций Алисы. Короткая стрелка означает смешанное состояние. Точность усреднена по всем четырём исходам.</p><button id="filmOpenLab" class="text-button">Открыть свободный эксперимент</button>';panel.append(note);
- function chapter(){let c=chapters[0];for(const x of chapters)if(time>=x.start)c=x;return c;}
- function pause(){playing=false;lastTimestamp=null;paint();}
- function seek(t){time=Math.max(0,Math.min(DURATION,t));const c=chapter();lastStep=c.step;stepTo(c.step);paint();}
- function vector(canvas,b){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,x=w/2,y=h/2,r=40;c.clearRect(0,0,w,h);c.strokeStyle='#e0dcea';c.lineWidth=1;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke();c.beginPath();c.ellipse(x,y,r,12,0,0,Math.PI*2);c.stroke();const dx=b[0]*r*.85-b[1]*r*.32,dy=-b[2]*r*.85+b[1]*r*.14;c.strokeStyle='#7740d4';c.fillStyle='#7740d4';c.lineWidth=2.5;c.beginPath();c.moveTo(x,y);c.lineTo(x+dx,y+dy);c.stroke();if(Math.hypot(dx,dy)>3){const a=Math.atan2(dy,dx);c.beginPath();c.moveTo(x+dx,y+dy);c.lineTo(x+dx-8*Math.cos(a-.45),y+dy-8*Math.sin(a-.45));c.lineTo(x+dx-8*Math.cos(a+.45),y+dy-8*Math.sin(a+.45));c.closePath();c.fill();}else{c.beginPath();c.arc(x,y,3,0,Math.PI*2);c.fill();}}
- function paint(){if(!latest||!active)return;const {result,scene}=latest,c=chapter(),done=c.step===5;tools.hidden=false;caption.hidden=player.hidden=navigation.hidden=note.hidden=false;end.hidden=!done;
- $('filmPlay').textContent=playing?'Пауза':time>=DURATION?'Повторить':time>0?'Продолжить':'Смотреть';$('filmPlay').setAttribute('aria-label',playing?'Приостановить анимацию':'Воспроизвести анимацию');$('filmSeek').value=time;$('filmClock').textContent=`0:${Math.floor(time).toString().padStart(2,'0')} / 0:52`;$('filmChapter').textContent=c.name;
- $('filmSubtitle').textContent=done&&$('filmNoiseToggle').checked?'Боб выполнил коррекцию, но шум изменил состояние. Сравните результат с исходным или уменьшите шум.':c.text;
- const rho=c.step<3?result.stages[c.step]:done?result.branches[3].corrected:result.branches[3].before;scene?.update([0,1,2].map(q=>bloch(reduced(rho,q))),c.step,{unprepared:time<6,packetProgress:Math.max(0,Math.min(1,(time-36)/7))});
- operation.textContent=time<6?'':time<14?'Запутанная пара':c.step===1?'CNOT · A₁ и A₂':c.step===2?'H · A₁':c.step===3?'Измерение · 11':c.step===4?'Классический канал':'X, затем Z · B';
- packet.hidden=c.step!==4;packet.style.left=`${36+43*Math.max(0,Math.min(1,(time-36)/7))}%`;
- document.querySelectorAll('.qubit-labels>div').forEach((el,i)=>{el.style.visibility=time<6&&i>0?'hidden':'visible';el.lastChild.textContent=c.step>=3?(i<2?' Измерен':done?' Восстановлен':' До коррекции'):[' Исходное состояние',' Половина пары',' Кубит Боба'][i];});
- navigation.querySelectorAll('button').forEach(b=>{const n=Number(b.dataset.filmTime);b.classList.toggle('active',n===(time>=43?43:time>=36?36:time>=28?28:time>=14?14:0));});
- tools.querySelectorAll('[data-film-state]').forEach(b=>b.classList.toggle('active',b.dataset.filmState===chosen));$('filmNoiseAmount').hidden=!$('filmNoiseToggle').checked;$('filmNoiseValue').textContent=`${$('filmNoise').value}%`;
- if(done){vector($('filmInput'),result.target);vector($('filmOutput'),bloch(reduced(result.branches[3].corrected)));$('filmFidelity').textContent=`${(result.fidelity*100).toFixed(result.fidelity>.9995?0:1)}%`;}
- }
- $('filmPlay').onclick=()=>{if(playing){pause();return;}if(time>=DURATION)seek(0);playing=true;lastTimestamp=null;paint();};$('filmReplay').onclick=()=>{seek(0);playing=true;lastTimestamp=null;paint();};
- $('filmSeek').oninput=()=>{const t=Number($('filmSeek').value);pause();seek(t);};$('filmSpeed').onchange=()=>{speed=Number($('filmSpeed').value);lastTimestamp=null;};
- navigation.querySelectorAll('button').forEach(b=>b.onclick=()=>{pause();seek(Number(b.dataset.filmTime));});
- tools.querySelectorAll('[data-film-state]').forEach(b=>b.onclick=()=>{pause();chosen=b.dataset.filmState;$('theta').value=chosen==='up'?0:chosen==='side'?90:60;$('phi').value=chosen==='tilted'?45:0;refresh();});
- function noiseChanged(){pause();$('noise').value=$('filmNoiseToggle').checked?'phase':'none';$('strength').value=$('filmNoise').value;refresh();}
- $('filmNoiseToggle').onchange=noiseChanged;$('filmNoise').oninput=noiseChanged;$('filmTryNoise').onclick=()=>{$('filmNoiseToggle').checked=true;$('filmNoise').value=70;noiseChanged();seek(0);playing=true;lastTimestamp=null;paint();};$('filmOpenLab').onclick=()=>{pause();openLab();};
- document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
- function tick(ts){if(playing&&active){if(lastTimestamp!==null)time=Math.min(DURATION,time+Math.min((ts-lastTimestamp)/1000,.1)*speed);lastTimestamp=ts;const c=chapter();if(c.step!==lastStep){lastStep=c.step;stepTo(c.step);}if(time>=DURATION){playing=false;lastTimestamp=null;}paint();}requestAnimationFrame(tick);}requestAnimationFrame(tick);
- function reset(){pause();time=0;chosen='tilted';$('theta').value=60;$('phi').value=45;$('quality').value=100;$('correct').checked=true;$('noise').value='none';$('filmNoiseToggle').checked=false;$('filmNoise').value=70;lastStep=0;stepTo(0);}
- return {pause,reset,render(mode,s,result,scene){active=mode==='learn';latest={s,result,scene};document.body.classList.toggle('guided',active);document.body.classList.toggle('cinema',active);panel.querySelectorAll('.film-only').forEach(el=>el.hidden=!active);if(!active){playing=false;lastTimestamp=null;return;}$('pageTitle').textContent='Как телепортировать состояние кубита';$('intro').textContent='';document.querySelector('.result-strip').hidden=true;$('measurement').hidden=true;paint();}};
+import { chapters } from "./content.js";
+export function createGuided({ container, controller, scopeIds, openLab }) {
+  const $ = (id) => container.querySelector(`[data-local-id="${id}"]`);
+  let latest = null,
+    active = false;
+  const panel = container.querySelector(".scene-panel");
+  const tools = document.createElement("div");
+  tools.id = "filmTools";
+  tools.className = "film-only";
+  tools.innerHTML =
+    '<div class="film-state"><span>Передать</span><div><button data-film-state="up">↑ Вверх</button><button data-film-state="side">→ В сторону</button><button data-film-state="tilted">↗ Под углом</button></div></div><div class="film-noise"><label><input id="filmNoiseToggle" type="checkbox">Фазовый шум</label><div id="filmNoiseAmount" hidden><input id="filmNoise" aria-label="Сила фазового шума" class="purple" type="range" min="0" max="100" value="70"><span id="filmNoiseValue">70%</span></div></div>';
+  panel.prepend(tools);
+  const operation = document.createElement("div");
+  operation.id = "filmOperation";
+  operation.className = "film-only";
+  $("scene").append(operation);
+  const packet = document.createElement("div");
+  packet.id = "filmBits";
+  packet.className = "film-only";
+  packet.textContent = "11";
+  $("scene").append(packet);
+  const caption = document.createElement("div");
+  caption.id = "filmCaption";
+  caption.className = "film-only";
+  caption.setAttribute("aria-live", "off");
+  caption.innerHTML = '<span id="filmChapter"></span><p id="filmSubtitle"></p>';
+  panel.append(caption);
+  const player = document.createElement("div");
+  player.id = "filmPlayer";
+  player.className = "film-only";
+  player.innerHTML =
+    '<button id="filmPlay" class="primary" aria-label="Воспроизвести анимацию">Смотреть</button><button id="filmReplay" class="quiet" aria-label="Повторить с начала">↺</button><input id="filmSeek" aria-label="Позиция воспроизведения" type="range" min="0" max="52" step="0.1" value="0"><span id="filmClock">0:00 / 0:52</span><select id="filmSpeed" aria-label="Скорость воспроизведения"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>';
+  panel.append(player);
+  const navigation = document.createElement("div");
+  navigation.id = "filmChapters";
+  navigation.className = "film-only";
+  navigation.innerHTML = [
+    ["Подготовка", 0],
+    ["Операции", 14],
+    ["Измерение", 28],
+    ["Классические биты", 36],
+    ["Результат", 43],
+  ]
+    .map(([name, t]) => `<button data-film-time="${t}">${name}</button>`)
+    .join("");
+  panel.append(navigation);
+  const end = document.createElement("div");
+  end.id = "filmResult";
+  end.className = "film-only";
+  end.innerHTML =
+    '<div><span>Исходное состояние</span><canvas id="filmInput" width="180" height="120"></canvas></div><div><span>Состояние Боба</span><canvas id="filmOutput" width="180" height="120"></canvas></div><div class="film-score"><strong id="filmFidelity">100%</strong><span>Средняя точность передачи</span><button id="filmTryNoise" class="text-button">Повторить с шумом</button></div>';
+  panel.append(end);
+  const note = document.createElement("details");
+  note.id = "filmDetails";
+  note.className = "film-only";
+  note.innerHTML =
+    '<summary>Что именно показывает анимация</summary><p>Это интерактивная визуализация расчётной модели. Плавные переходы иллюстрируют дискретные операции протокола, а не физическое движение кубитов.</p><p>Для непрерывного рассказа выбран исход измерения 11. В этой модели он имеет вероятность 25%. После измерения сцена показывает состояние, условное на этот исход. До получения битов Боб не знает эту ветвь.</p><p>Шум действует на кубит Боба до операций Алисы. Короткая стрелка означает смешанное состояние. Точность усреднена по всем четырём исходам.</p><button id="filmOpenLab" class="text-button">Открыть свободный эксперимент</button>';
+  panel.append(note);
+  scopeIds();
+  function pause() {
+    controller.filmPause();
+  }
+  function seek(t) {
+    controller.filmSeek(t);
+  }
+  function vector(canvas, b) {
+    const c = canvas.getContext("2d"),
+      w = canvas.width,
+      h = canvas.height,
+      x = w / 2,
+      y = h / 2,
+      r = 40;
+    c.clearRect(0, 0, w, h);
+    c.strokeStyle = "#e0dcea";
+    c.lineWidth = 1;
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.stroke();
+    c.beginPath();
+    c.ellipse(x, y, r, 12, 0, 0, Math.PI * 2);
+    c.stroke();
+    const dx = b[0] * r * 0.85 - b[1] * r * 0.32,
+      dy = -b[2] * r * 0.85 + b[1] * r * 0.14;
+    c.strokeStyle = "#7740d4";
+    c.fillStyle = "#7740d4";
+    c.lineWidth = 2.5;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x + dx, y + dy);
+    c.stroke();
+    if (Math.hypot(dx, dy) > 3) {
+      const a = Math.atan2(dy, dx);
+      c.beginPath();
+      c.moveTo(x + dx, y + dy);
+      c.lineTo(
+        x + dx - 8 * Math.cos(a - 0.45),
+        y + dy - 8 * Math.sin(a - 0.45),
+      );
+      c.lineTo(
+        x + dx - 8 * Math.cos(a + 0.45),
+        y + dy - 8 * Math.sin(a + 0.45),
+      );
+      c.closePath();
+      c.fill();
+    } else {
+      c.beginPath();
+      c.arc(x, y, 3, 0, Math.PI * 2);
+      c.fill();
+    }
+  }
+  function paint() {
+    if (!latest || !active) return;
+    const {
+        film: { time, playing, chosen },
+        result,
+      } = controller.getState(),
+      c = chapters.filter((c) => time >= c.start).at(-1),
+      done = c.step === 5;
+    tools.hidden = false;
+    caption.hidden = player.hidden = navigation.hidden = note.hidden = false;
+    end.hidden = !done;
+    $("filmPlay").textContent = playing
+      ? "Пауза"
+      : time >= 52
+        ? "Повторить"
+        : time > 0
+          ? "Продолжить"
+          : "Смотреть";
+    $("filmPlay").setAttribute(
+      "aria-label",
+      playing ? "Приостановить анимацию" : "Воспроизвести анимацию",
+    );
+    $("filmSeek").value = time;
+    $("filmClock").textContent =
+      `0:${Math.floor(time).toString().padStart(2, "0")} / 0:52`;
+    $("filmChapter").textContent = c.name;
+    $("filmSubtitle").textContent =
+      done && $("filmNoiseToggle").checked
+        ? "Боб выполнил коррекцию, но шум изменил состояние. Сравните результат с исходным или уменьшите шум."
+        : c.text;
+    operation.textContent =
+      time < 6
+        ? ""
+        : time < 14
+          ? "Запутанная пара"
+          : c.step === 1
+            ? "CNOT · A₁ и A₂"
+            : c.step === 2
+              ? "H · A₁"
+              : c.step === 3
+                ? "Измерение · 11"
+                : c.step === 4
+                  ? "Классический канал"
+                  : "X, затем Z · B";
+    packet.hidden = c.step !== 4;
+    packet.style.left = `${36 + 43 * Math.max(0, Math.min(1, (time - 36) / 7))}%`;
+    container.querySelectorAll(".qubit-labels>div").forEach((el, i) => {
+      el.style.visibility = time < 6 && i > 0 ? "hidden" : "visible";
+      el.lastChild.textContent =
+        c.step >= 3
+          ? i < 2
+            ? " Измерен"
+            : done
+              ? " Восстановлен"
+              : " До коррекции"
+          : [" Исходное состояние", " Половина пары", " Кубит Боба"][i];
+    });
+    navigation.querySelectorAll("button").forEach((b) => {
+      const n = Number(b.dataset.filmTime);
+      b.classList.toggle(
+        "active",
+        n ===
+          (time >= 43
+            ? 43
+            : time >= 36
+              ? 36
+              : time >= 28
+                ? 28
+                : time >= 14
+                  ? 14
+                  : 0),
+      );
+    });
+    tools
+      .querySelectorAll("[data-film-state]")
+      .forEach((b) =>
+        b.classList.toggle("active", b.dataset.filmState === chosen),
+      );
+    $("filmNoiseAmount").hidden = !$("filmNoiseToggle").checked;
+    $("filmNoiseValue").textContent = `${$("filmNoise").value}%`;
+    if (done) {
+      vector($("filmInput"), result.target);
+      vector($("filmOutput"), controller.getState().outputBloch);
+      $("filmFidelity").textContent =
+        `${(result.fidelity * 100).toFixed(result.fidelity > 0.9995 ? 0 : 1)}%`;
+    }
+  }
+  $("filmPlay").onclick = () => controller.filmPlay();
+  $("filmReplay").onclick = () => {
+    seek(0);
+    if (!controller.getState().film.playing) controller.filmPlay();
+  };
+  $("filmSeek").oninput = () => {
+    const t = Number($("filmSeek").value);
+    pause();
+    seek(t);
+  };
+  $("filmSpeed").onchange = () =>
+    controller.filmSpeed(Number($("filmSpeed").value));
+  navigation.querySelectorAll("button").forEach(
+    (b) =>
+      (b.onclick = () => {
+        pause();
+        seek(Number(b.dataset.filmTime));
+      }),
+  );
+  tools
+    .querySelectorAll("[data-film-state]")
+    .forEach(
+      (b) => (b.onclick = () => controller.filmChoose(b.dataset.filmState)),
+    );
+  function noiseChanged() {
+    const noise = $("filmNoiseToggle").checked ? "phase" : "none",
+      strength = Number($("filmNoise").value) / 100;
+    pause();
+    controller.configure({ noise, strength });
+  }
+  $("filmNoiseToggle").onchange = noiseChanged;
+  $("filmNoise").oninput = noiseChanged;
+  $("filmTryNoise").onclick = () => {
+    controller.configure({ noise: "phase", strength: 0.7 });
+    seek(0);
+    if (!controller.getState().film.playing) controller.filmPlay();
+  };
+  $("filmOpenLab").onclick = () => {
+    pause();
+    openLab();
+  };
+  return {
+    destroy() {
+      for (const node of [
+        tools,
+        operation,
+        packet,
+        caption,
+        player,
+        navigation,
+        end,
+        note,
+      ]) {
+        for (const el of [node, ...node.querySelectorAll("*")]) {
+          el.onclick = null;
+          el.oninput = null;
+          el.onchange = null;
+        }
+        node.remove();
+      }
+    },
+    render(mode, s) {
+      active = mode === "learn";
+      latest = true;
+      $("filmNoiseToggle").checked = s.noise === "phase";
+      $("filmNoise").value = s.strength * 100;
+      container.classList.toggle("guided", active);
+      container.classList.toggle("cinema", active);
+      panel
+        .querySelectorAll(".film-only")
+        .forEach((el) => (el.hidden = !active));
+      if (!active) return;
+      $("pageTitle").textContent = "Как телепортировать состояние кубита";
+      $("intro").textContent = "";
+      container.querySelector(".result-strip").hidden = true;
+      $("measurement").hidden = true;
+      paint();
+    },
+  };
 }
