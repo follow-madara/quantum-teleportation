@@ -1,20 +1,3 @@
-.lab-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 18px;
-  border-block-end: 1px solid var(--qst-line);
-}
-.lab-nav a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 8px 10px;
-  color: #b6c1ba;
-  border-block-end: 2px solid transparent;
-  text-decoration: none;
-  font-size: 13px;
-}
-.lab-nav [aria-current='page'] { color: #edf0eb; border-block-end-color: #d9e7d2; }
 .lab-range { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center; }
 .lab .lab-range label { margin: 0; }
 .lab-range output { font-size: 13px; }
@@ -152,8 +135,6 @@
 
 @media (max-width: 600px) {
   .lab-titlebar { padding: 14px 12px 12px; }
-  .lab-nav { column-gap: 4px; }
-  .lab-nav a { padding-inline: 5px; font-size: 12px; }
   .cv-bench { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; align-items: end; padding: 6px 12px 14px; }
   .cv-station figcaption { display: grid; }
   .cv-optics { grid-column: 1 / -1; grid-row: 2; justify-self: center; width: min(210px, 100%); }
