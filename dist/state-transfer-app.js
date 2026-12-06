@@ -2,6 +2,7 @@ import {StateTransferExperiment} from './state-transfer-experiment.js';
 import {stateTransferContent as content} from './state-transfer-content.js';
 import {protocolMetrics} from './state-transfer-physics.js';
 import {createStateTransferScene, SCENE_VIEWS} from './state-transfer-scene.js';
+import {experimentHeader, legacySimulatorLink} from './experiment-shell.js';
 
 const percentFormat = new Intl.NumberFormat('ru-RU', {style: 'percent', maximumFractionDigits: 1});
 const percent = value => value == null ? '—' : percentFormat.format(Math.max(0, Math.min(1, value)));
@@ -29,14 +30,17 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
   const waits = new Map();
   host.innerHTML = `<div class="qst">
     <a class="qst-skip" href="#lab-action-${instanceId}">Перейти к действию эксперимента</a>
-    <header class="qst-header"><a href="quantum-state-transfer.html" class="qst-brand"><span aria-hidden="true">Q</span>Quantum State Transfer</a><a href="./" class="qst-legacy">Симулятор со сферами Блоха</a></header>
-    <nav class="qst-stages" aria-label="Этапы эксперимента">${content.stages.map(stage => `<button type="button" data-stage="${stage.id}"><span class="qst-stage-number">0${stage.id}</span>${stage.navLabel}</button>`).join('')}</nav>
-    <section class="qst-heading"><p class="qst-kicker" data-stage-label></p><h1 data-title></h1><p data-intro></p></section>
+    ${experimentHeader('quantum-state-transfer.html')}
+    <section class="qst-scenario-head">
+      <div class="qst-heading"><h1 data-title></h1><p data-intro></p></div>
+      <label class="qst-scenario">Сценарий передачи состояния
+        <select data-scenario>${choices(content.stages.map(stage => [stage.id, stage.navLabel]))}</select>
+      </label>
+    </section>
     <div class="qst-layout">
-      <section class="qst-guide" aria-labelledby="guide-title-${instanceId}"><p class="qst-kicker">Ваш следующий шаг</p><h2 id="guide-title-${instanceId}" data-next-title></h2><p class="qst-next-help" data-next-help></p>
+      <section class="qst-guide" aria-labelledby="guide-title-${instanceId}"><p id="attempt-progress-${instanceId}" class="qst-kicker" data-attempt-progress></p><h2 id="guide-title-${instanceId}" data-next-title></h2><p class="qst-next-help" data-next-help></p>
         <label data-classical class="qst-quick-basis">Базис измерения<select data-basis-quick aria-label="Базис следующего измерения">${choices(['X', 'Y', 'Z'].map(x => [x, x]))}</select></label>
-        <ol class="qst-progress" aria-label="Ход протокола">${actionTitles.map((title, i) => `<li data-progress="${i}"><span aria-hidden="true"></span><span class="qst-sr-only">${title}</span></li>`).join('')}</ol>
-        <button type="button" class="qst-primary" data-action="next" id="lab-action-${instanceId}">Подготовить кубит <span aria-hidden="true">→</span></button>
+        <button type="button" class="qst-primary" data-action="next" id="lab-action-${instanceId}" aria-describedby="attempt-progress-${instanceId}">Подготовить кубит <span aria-hidden="true">→</span></button>
         <div class="qst-small-actions"><button type="button" data-action="pause">Пауза</button><button type="button" data-action="reset">Начать заново</button></div>
         <p data-status role="status" aria-live="polite" aria-atomic="true">Подготовьте кубит для первого опыта.</p>
         <p data-forced class="qst-notice" hidden>Выбран фиксированный исход. Это разбор отдельной ветви.</p>
@@ -51,7 +55,7 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
     </div>
     <div class="qst-explore">
       <details class="qst-disclosure" data-settings><summary><span>Изменить установку<small>Оборудование, состояние и шум</small></span><span aria-hidden="true">+</span></summary><div class="qst-settings"><div class="qst-state-controls">
-        <label>Режим эксперимента<select name="mode">${choices(Object.entries(content.modes).map(([key, mode]) => [key, mode.title]))}</select></label>
+        <label>Протокол установки<select name="mode">${choices(Object.entries(content.modes).map(([key, mode]) => [key, mode.title]))}</select></label>
 
         <div class="qst-profiles"><button type="button" data-action="ideal">Идеальная</button><button type="button" data-action="limited">С потерями</button></div>
         <label data-input-state>Входной кубит<select name="input" data-config>${choices([['unknown', 'Неизвестное чистое состояние'], ['0', '|0⟩'], ['1', '|1⟩'], ['+', '|+⟩'], ['i', '|+i⟩']])}</select></label>
@@ -91,7 +95,7 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
       <details class="qst-disclosure qst-education"><summary><span>Разобраться в физике<small>Почему это работает и где применяется</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body"><h2>Что происходит</h2><p data-why></p><h3>Физический принцип</h3><p data-principle></p><h3>Практический смысл</h3><p data-practical></p><ol data-steps></ol><p data-mode-explanation></p></div></details>
     </div>
     <details class="qst-reference"><summary>Допущения, научная справка и источники</summary><div data-reference></div><h3>Коррекции по результату измерения</h3><ul>${content.corrections.map(c => `<li>${c.bits} → ${c.title}</li>`).join('')}</ul><ul>${content.sources.map(source => `<li><a href="${source.url}" target="_blank" rel="noreferrer">${source.title}</a></li>`).join('')}</ul><p>Время в учебной модели задаётся отдельно от шума. Плавные переходы иллюстрируют дискретные действия установки.</p><p data-diagnostic></p></details>
-    <footer class="qst-footer"><span>Учебная модель · три и четыре кубита</span></footer>
+    <footer class="qst-footer"><span>Учебная модель · три и четыре кубита</span>${legacySimulatorLink}</footer>
   </div>`;
   const $ = selector => host.querySelector(selector);
   const field = name => $(`[name="${name}"]`);
@@ -207,10 +211,8 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
     const chapter = content.stages[stage - 1];
     field('mode').value = mode;
     for (const [key, enabled] of Object.entries(config.equipment)) field(key).checked = enabled;
-    host.querySelectorAll('[data-stage]').forEach(button => {
-      button.setAttribute('aria-current', Number(button.dataset.stage) === stage ? 'step' : 'false');
-      button.disabled = Boolean(busy) || !active;
-    });
+    $('[data-scenario]').value = String(stage);
+    $('[data-scenario]').disabled = Boolean(busy) || !active;
     for (const [selector, show] of [['[data-quantum]', quantum], ['[data-classical]', !quantum], ['[data-swapping]', swapping], ['[data-input-state]', !swapping], ['[data-joint]', swapping && field('verification').value === 'joint']]) {
       host.querySelectorAll(selector).forEach(node => { node.hidden = !show; });
     }
@@ -225,7 +227,6 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
       outcomeOptions[2].text = '01';
     }
     text('[data-title]', chapter.headline);
-    text('[data-stage-label]', chapter.title);
     $('[data-basis-quick]').value = config.basis;
     text('[data-intro]', chapter.what);
     text('[data-why]', chapter.why);
@@ -266,11 +267,7 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
     $('[data-action="next"]').innerHTML = `${phase === 'verified' ? 'Повторить опыт' : nextLabels[nextIndex]} <span aria-hidden="true">→</span>`;
     $('[data-action="next"]').disabled = Boolean(busy) || !active;
     $('[data-basis-quick]').disabled = Boolean(busy) || !active;
-    host.querySelectorAll('[data-progress]').forEach((item, index) => {
-      item.dataset.complete = index <= currentIndex;
-      if (index === nextIndex && phase !== 'verified') item.setAttribute('aria-current', 'step');
-      else item.removeAttribute('aria-current');
-    });
+    text('[data-attempt-progress]', phase === 'verified' ? 'Попытка завершена' : `Текущая попытка · шаг ${nextIndex + 1} из ${actions.length}`);
 
     for (const output of host.querySelectorAll('[data-output]')) output.textContent = percent(Number(field(output.dataset.output).value));
     $('[data-forced]').hidden = field('outcome').value === 'random';
@@ -317,6 +314,7 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
   });
   experiment.init();
   if (initialStage !== 1) experiment.setStage(initialStage);
+  $('[data-settings]').open = [2, 5].includes(initialStage);
   configure();
   rebuildScene();
   render(experiment.snapshot);
@@ -364,7 +362,13 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
   host.addEventListener('change', event => {
     const control = event.target;
     try {
-      if (control.matches('[data-basis-quick]')) {
+      if (control.matches('[data-scenario]')) {
+        const stage = Number(control.value);
+        experiment.setStage(stage);
+        $('[data-settings]').open = [2, 5].includes(stage);
+        clearResults();
+        rebuildScene();
+      } else if (control.matches('[data-basis-quick]')) {
         field('basis').value = control.value;
         configure();
       } else if (control.name === 'mode') {
@@ -385,14 +389,6 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
     try {
-      if (button.dataset.stage) {
-        experiment.setStage(Number(button.dataset.stage));
-        $('[data-settings]').open = [2, 5].includes(Number(button.dataset.stage));
-        clearResults();
-        rebuildScene();
-        render(experiment.snapshot);
-        return;
-      }
       if (button.dataset.view) {
         scene?.setView(button.dataset.view, {immediate: event.detail === 0});
         host.querySelectorAll('[data-view]').forEach(view => view.setAttribute('aria-pressed', view === button ? 'true' : 'false'));
