@@ -49,6 +49,12 @@ async function install(id, type, purification = false) {
   await page.locator('[data-action=apply-site]').click();
 }
 async function assertLayout() {
+  await page.waitForFunction(() => {
+    const host = document.querySelector('[data-scene]'), canvas = host.querySelector('canvas');
+    const ratio = Math.min(devicePixelRatio, 2);
+    return Math.abs(canvas.width - Math.floor(host.clientWidth * ratio)) <= 1
+      && Math.abs(canvas.height - Math.floor(host.clientHeight * ratio)) <= 1;
+  });
   const layout = await page.evaluate(() => {
     const labels = [...document.querySelectorAll('.qst-3d-label:not([hidden])')].map(node => node.getBoundingClientRect());
     const scene = document.querySelector('[data-scene]').getBoundingClientRect();
@@ -144,7 +150,7 @@ try {
   await page.locator('[data-equipment-panel]').evaluate(node => { node.open = false; });
   await page.locator('[data-route-panel]').evaluate(node => { node.open = false; });
   await page.locator('[data-statistics-panel]').evaluate(node => { node.open = true; });
-  await page.locator('[name=speed]').selectOption('500');
+  await page.locator('[name=runMode]').selectOption('continuous'); await page.locator('[name=speed]').selectOption('500');
   await page.locator('[data-action=primary]').click();
   await page.waitForFunction(() => window.repeaterTest.snapshot.metrics.pairsDelivered >= 35);
   await screenshot('repeaters-network-running-desktop', true);
@@ -169,7 +175,7 @@ try {
   await page.locator('[data-equipment-panel]').evaluate(node => { node.open = false; });
   await page.locator('[data-route-panel]').evaluate(node => { node.open = false; });
   await page.locator('[data-statistics-panel]').evaluate(node => { node.open = true; });
-  await page.locator('[name=speed]').selectOption('500'); await page.locator('[data-action=primary]').click();
+  await page.locator('[name=runMode]').selectOption('continuous'); await page.locator('[name=speed]').selectOption('500'); await page.locator('[data-action=primary]').click();
   await page.waitForFunction(() => window.repeaterTest.snapshot.metrics.pairsDelivered >= 55, null, {timeout: 60000});
   await page.locator('[data-action=primary]').click();
   const purified = await page.evaluate(() => window.repeaterTest.snapshot);

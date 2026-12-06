@@ -52,3 +52,6 @@
   .rpt .rpt-selection [data-inspector] { grid-template-columns: minmax(0, 1fr); }
   .rpt .qst-panel-body { max-width: 100%; }
 }
+
+.rpt .rpt-map-help { padding-inline: 20px; margin-block: 0 16px; }
+.rpt [data-purchase] { grid-column: 1 / -1; margin: 0; }
