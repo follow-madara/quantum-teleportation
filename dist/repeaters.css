@@ -51,5 +51,4 @@
   .rpt .qst-guide { margin-block-end: 22px; }
   .rpt .rpt-selection [data-inspector] { grid-template-columns: minmax(0, 1fr); }
   .rpt .qst-panel-body { max-width: 100%; }
-  .rpt .qst-stages button { min-width: 150px; }
 }

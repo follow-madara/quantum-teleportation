@@ -176,7 +176,7 @@ try {
   assert.ok(purified.metrics.purificationAttempts > 0);
   assert.ok(purified.metrics.purificationFailures > 0);
   await screenshot('repeaters-purification-desktop', true);
-  await page.locator('[data-level=backbone]').click();
+  await page.locator('[data-level-select]').selectOption('backbone');
   assert.equal((await page.evaluate(() => window.repeaterTest.snapshot)).budget.spent, 0);
   assert.equal(await page.locator('h1').textContent(), 'Межрегиональная магистраль');
   console.log('PASS purification consumes resources, long natural series, level switching');
@@ -251,7 +251,7 @@ try {
     ['/quantum-state-transfer.html', '[data-scene] canvas', 'repeaters-navigation-transfer']
   ]) {
     await page.goto(base + path); await page.waitForSelector(selector);
-    assert.equal(await page.locator('nav[aria-label="Эксперименты"] a').count(), 3);
+    assert.equal(await page.locator('nav[aria-label="Эксперименты"] > *').count(), 2);
     await screenshot(name);
     await page.locator('a[href="quantum-repeaters.html"]').click(); await page.waitForSelector('[data-scene] canvas');
   }

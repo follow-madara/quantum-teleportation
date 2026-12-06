@@ -3,6 +3,7 @@ import {repeatersContent as content} from './repeaters-content.js';
 import {REPEATER_TYPES, fiberSpan} from './repeaters-physics.js';
 import {createRepeatersScene, REPEATER_VIEWS} from './repeaters-scene.js';
 import {siteTitle, routeEdges, nextSites, memoryCells} from './repeaters-view.js';
+import {experimentHeader, legacySimulatorLink} from './experiment-shell.js';
 
 const numberFormat = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
 const percentFormat = new Intl.NumberFormat('ru-RU', {style: 'percent', maximumFractionDigits: 1});
@@ -24,14 +25,16 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
   let pendingEvents = [], journal = [], errorText = '', fallback = '';
   host.innerHTML = `<div class="qst rpt">
     <a class="qst-skip" href="#repeaters-action-${id}">Перейти к действию эксперимента</a>
-    <header class="qst-header"><a class="qst-brand" href="quantum-repeaters.html"><span aria-hidden="true">Q</span>Квантовая лаборатория</a>
-      <nav class="qst-experiment-nav" aria-label="Эксперименты"><a href="./">1. Телепортация</a><a href="quantum-state-transfer.html">2. Передача состояния</a><a href="quantum-repeaters.html" aria-current="page">3. Повторители</a></nav></header>
-    <nav class="qst-stages" aria-label="Уровни квантовой сети">${REPEATER_LEVELS.map((level, i) => `<button type="button" data-level="${level.id}"><span class="qst-stage-number">0${i + 1}</span>${['Равнина', 'Горы и река', 'Магистраль', 'Очистка'][i]}</button>`).join('')}</nav>
-    <section class="qst-heading"><p class="qst-kicker">Эксперимент 03 / Инженерия квантового интернета</p><h1 data-title></h1><p data-task></p>
-      <ul class="rpt-goal" aria-label="Требования уровня"><li>Точность <strong data-target-fidelity></strong></li><li>Скорость <strong data-target-rate></strong></li><li>Выборка <strong data-target-pairs></strong></li></ul></section>
+    ${experimentHeader('quantum-repeaters.html')}
+    <section class="qst-scenario-head">
+      <div class="qst-heading"><h1 data-title></h1><p data-task></p>
+        <ul class="rpt-goal" aria-label="Требования уровня"><li>Точность <strong data-target-fidelity></strong></li><li>Скорость <strong data-target-rate></strong></li><li>Выборка <strong data-target-pairs></strong></li></ul>
+      </div>
+      <label class="qst-scenario">Уровень квантовой сети<select data-level-select>${REPEATER_LEVELS.map(level => option(level.id, level.title)).join('')}</select></label>
+    </section>
     <div class="qst-layout"><section class="qst-guide" aria-labelledby="repeaters-guide-${id}">
-      <p class="qst-kicker">Ваш следующий шаг</p><h2 id="repeaters-guide-${id}" data-next-title></h2><p class="qst-next-help" data-next-help></p>
-      <button type="button" class="qst-primary" data-action="primary" id="repeaters-action-${id}"></button>
+      <p class="qst-kicker" id="repeaters-progress-${id}" data-network-progress></p><h2 id="repeaters-guide-${id}" data-next-title></h2><p class="qst-next-help" data-next-help></p>
+      <button type="button" class="qst-primary" data-action="primary" id="repeaters-action-${id}" aria-describedby="repeaters-progress-${id}"></button>
       <div class="qst-small-actions"><button type="button" data-action="step">Один шаг</button><button type="button" data-action="reset">Сбросить измерение</button></div>
       <div class="rpt-budget"><div><span>Остаток бюджета</span><strong data-budget></strong></div><meter data-budget-meter min="0" aria-label="Остаток бюджета"></meter><p class="qst-muted" data-budget-detail></p></div>
       <p data-goal-state></p><p data-status role="status" aria-live="polite" aria-atomic="true"></p>
@@ -73,7 +76,7 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
       <details class="qst-disclosure qst-education"><summary><span>Разобраться в задаче<small>Подсказки и значение показателей</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body"><ol data-hints></ol>${content.metrics.map(blockMarkup).join('')}</div></details>
       <details class="qst-disclosure qst-education"><summary><span>${content.technologicalLimits.title}<small>Потери, память и вероятностные операции</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body">${content.technologicalLimits.blocks.map(blockMarkup).join('')}</div></details>
       <details class="qst-disclosure qst-education"><summary><span>${content.modelAssumptions.title}<small>Что именно рассчитывает этот эксперимент</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body">${content.modelAssumptions.blocks.map(blockMarkup).join('')}</div></details>
-    </div><footer class="qst-footer"><span>Состояния Вернера · конечная память · обычная связь</span><a href="${content.sources[0].url}" target="_blank" rel="noreferrer">Научные источники ↗</a></footer>
+    </div><footer class="qst-footer"><span>Состояния Вернера · конечная память · обычная связь</span>${legacySimulatorLink}</footer>
     <details class="qst-reference"><summary>Источники модели</summary><ul>${content.sources.map(item => `<li><a href="${item.url}" target="_blank" rel="noreferrer">${item.title}</a></li>`).join('')}</ul></details>
   </div>`;
   const $ = selector => host.querySelector(selector);
@@ -152,7 +155,8 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
     text('[data-target-fidelity]', `F ≥ ${percent(level.targets.fidelity)}`);
     text('[data-target-rate]', `≥ ${number(level.targets.effectiveRateHz)} пар/с`);
     text('[data-target-pairs]', `≥ ${level.targets.minimumPairs} пар`);
-    all('[data-level]').forEach(button => button.dataset.level === level.id ? button.setAttribute('aria-current', 'step') : button.removeAttribute('aria-current'));
+    $('[data-level-select]').value = level.id;
+    text('[data-network-progress]', !network ? 'Построение сети · выбор трассы' : !m.rounds ? 'Сеть подготовлена · начните измерение' : snapshot.simulation.pending ? 'Текущий цикл · доставка инструкции' : snapshot.simulation.lastPair?.timeSeconds === snapshot.simulation.timeSeconds ? 'Пара доставлена · цикл завершён' : `Текущий цикл · раунд ${number(m.rounds)}`);
     const passed = assessment.passed, lastLevel = level.id === REPEATER_LEVELS.at(-1).id;
     text('[data-next-title]', running ? 'Наблюдайте за сетью' : !network ? 'Соедините два города' : passed ? 'Сеть выполняет требования' : 'Испытайте построенную сеть');
     text('[data-next-help]', running ? 'Участки создают пары независимо. Память ждёт соседей; ошибки и потери входят в итоговую скорость.' : !network ? level.hints[0] : passed ? 'Сравните другую установку или переходите к следующей задаче.' : 'Запустите накопление статистики. Для медленного разбора используйте один шаг.');
@@ -236,7 +240,6 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
   host.addEventListener('click', event => {
     const button = event.target.closest('button'); if (!button || !host.contains(button)) return;
     perform(() => {
-      if (button.dataset.level) { setLevel(button.dataset.level); return; }
       if (button.dataset.view) {
         view = button.dataset.view; scene?.setView(view, {immediate: event.detail === 0});
         all('[data-view]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.view === view))); return;
@@ -268,6 +271,7 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
     });
   }, {signal: lifecycle.signal});
   host.addEventListener('change', event => {
+    if (event.target.matches('[data-level-select]')) { perform(() => setLevel(event.target.value)); return; }
     if (event.target.name === 'repeater-type') {
       $('[name=purification]').disabled = event.target.value !== 'advanced';
       if (event.target.value !== 'advanced') $('[name=purification]').checked = false;
