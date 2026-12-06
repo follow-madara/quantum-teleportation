@@ -5,8 +5,9 @@ export const percent = value => value == null ? '—' : percentFormat.format(val
 export const integer = value => integerFormat.format(value);
 export const decimal = value => decimalFormat.format(value);
 
-const experimentPages = [
+export const experimentPages = [
   ['quantum-state-transfer.html', 'Передача состояния'],
+  ['quantum-repeaters.html', 'Квантовые повторители'],
   ['cv-teleportation.html', 'Телепортация изображения'],
   ['tomography.html', 'Квантовая томография'],
 ];
