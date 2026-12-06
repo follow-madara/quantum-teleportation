@@ -21,7 +21,7 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
   const levelId = REPEATER_LEVELS.some(level => level.id === requestedLevel) ? requestedLevel : 'plain';
   const experiment = new RepeatersExperiment({level: levelId, random});
   let snapshot = experiment.snapshot, draft = [snapshot.level.endpoints[0]], selection = null;
-  let scene = null, destroyed = false, flushTimer = null, lastAnnouncement = -Infinity, view = 'overview';
+  let scene = null, destroyed = false, flushTimer = null, lastAnnouncement = -Infinity, lastStatusKey = '', view = 'overview';
   let pendingEvents = [], journal = [], errorText = '', fallback = '';
   host.innerHTML = `<div class="qst rpt">
     <a class="qst-skip" href="#repeaters-action-${id}">Перейти к действию эксперимента</a>
@@ -73,7 +73,7 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
         <p data-statistics></p><div class="rpt-tables" data-link-table role="region" tabindex="0" aria-label="Прокручиваемая таблица сегментов"></div><div class="rpt-tables" data-memory-table role="region" tabindex="0" aria-label="Прокручиваемая таблица памяти"></div>
         <h3>Последние события</h3><ol class="rpt-log" data-log tabindex="0" aria-label="Журнал событий"></ol>
       </div></details>
-      <details class="qst-disclosure qst-education"><summary><span>Разобраться в задаче<small>Подсказки и значение показателей</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body"><ol data-hints></ol>${content.metrics.map(blockMarkup).join('')}</div></details>
+      <details class="qst-disclosure qst-education"><summary><span>Разобраться в задаче<small>Подсказки и значение показателей</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body"><ol data-hints></ol><details data-walkthrough><summary>Показать пошаговое решение уровня</summary><h3 data-walkthrough-title></h3><p data-walkthrough-cost></p><ol data-walkthrough-steps></ol></details>${content.metrics.map(blockMarkup).join('')}</div></details>
       <details class="qst-disclosure qst-education"><summary><span>${content.technologicalLimits.title}<small>Потери, память и вероятностные операции</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body">${content.technologicalLimits.blocks.map(blockMarkup).join('')}</div></details>
       <details class="qst-disclosure qst-education"><summary><span>${content.modelAssumptions.title}<small>Что именно рассчитывает этот эксперимент</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body">${content.modelAssumptions.blocks.map(blockMarkup).join('')}</div></details>
     </div><footer class="qst-footer"><span>Состояния Вернера · конечная память · обычная связь</span>${legacySimulatorLink}</footer>
@@ -194,9 +194,10 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
     all('[data-metric]').forEach(node => { node.textContent = node.dataset.metric === 'meanFidelity' ? percent(m?.meanFidelity) : number(m?.[node.dataset.metric] ?? (['meanLatencySeconds'].includes(node.dataset.metric) ? null : 0)); });
     text('[data-map-length]', network ? `${number(network.lengthKm)} км` : 'Трасса не выбрана');
     text('[data-map-note]', snapshot.simulation?.lastPair ? `Последняя доставленная пара: F ${percent(snapshot.simulation.lastPair.fidelity)}${snapshot.simulation.lastPair.entangled ? ' · F > 0,5' : ' · свидетель не пройден'}` : network ? 'Выберите площадку для настройки повторителя' : `Продолжите путь из ${siteTitle(level, draft.at(-1))}`);
-    text('[data-goal-state]', passed ? 'Цель уровня выполнена' : !network ? 'Сначала выберите трассу' : m.pairsDelivered < level.targets.minimumPairs ? `Получено ${m.pairsDelivered} пар. Для оценки нужно минимум ${level.targets.minimumPairs}.` : `Выборка готова: ${m.pairsDelivered} пар (минимум ${level.targets.minimumPairs}).`);
-    $('[data-goal-state]').classList.toggle('rpt-success', passed);
-    if (!running || performance.now() - lastAnnouncement > 1500 || passed) {
+    text('[data-goal-state]', passed ? running ? 'Предварительно: пороги соблюдены' : 'Цель уровня выполнена' : !network ? 'Сначала выберите трассу' : m.pairsDelivered < level.targets.minimumPairs ? `Получено ${m.pairsDelivered} пар. Для оценки нужно минимум ${level.targets.minimumPairs}.` : `Выборка готова: ${m.pairsDelivered} пар (минимум ${level.targets.minimumPairs}).`);
+    $('[data-goal-state]').classList.toggle('rpt-success', passed && !running);
+    const statusKey = JSON.stringify([running, passed, assessment.reasons, assessment.diagnostics, snapshot.run?.stopReason]);
+    if (statusKey !== lastStatusKey || !running || performance.now() - lastAnnouncement > 1500) {
       const reasons = [];
       if (network) {
         if (m.meanFidelity !== null && m.meanFidelity < level.targets.fidelity) reasons.push(`Точность ${percent(m.meanFidelity)} ниже порога ${percent(level.targets.fidelity)}.`);
@@ -205,14 +206,21 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
         else if (assessment.diagnostics.includes('fiber-loss')) reasons.push(content.failures['fiber-loss'].text);
       }
       const stopText = finished ? snapshot.run.stopReason === 'sample-complete' ? 'Измерение завершено: выборка собрана.' : snapshot.run.stopReason === 'time-limit' ? 'Измерение остановлено: достигнут лимит 60 секунд модели.' : 'Измерение остановлено: достигнут лимит числа переходов.' : '';
-      text('[data-status]', !network ? 'Продолжите трассу кнопками в разделе ниже или нажатием на соседнюю площадку. Для первого знакомства можно собрать рабочий пример.' : passed ? `${stopText} Сеть прошла пороги точности, скорости и размера выборки.` : [stopText, ...reasons, m.pairsDelivered < level.targets.minimumPairs ? 'Данных пока недостаточно для оценки цели.' : 'Измените установку и сравните новое измерение.'].filter(Boolean).join(' '));
+      text('[data-status]', !network ? 'Продолжите трассу кнопками в разделе ниже или нажатием на соседнюю площадку. Для первого знакомства можно собрать рабочий пример.' : passed ? running ? 'Пока пороги соблюдены. Измерение продолжается: оценка скорости и точности может измениться.' : `${stopText} Сеть прошла пороги точности, скорости и размера выборки.` : [stopText, ...reasons, m.pairsDelivered < level.targets.minimumPairs ? 'Данных пока недостаточно для оценки цели.' : 'Измените установку и сравните новое измерение.'].filter(Boolean).join(' '));
       lastAnnouncement = performance.now();
+      lastStatusKey = statusKey;
     }
     $('[data-error]').hidden = !errorText; text('[data-error]', errorText);
     const lastEvent = events.findLast(item => item.type === 'memory-timeout') ?? events.at(-1);
     if (lastEvent) text('[data-event-note]', `${content.events[lastEvent.type]} · ${number(lastEvent.timeSeconds)} с модели`);
     else if (!m?.durationSeconds) text('[data-event-note]', 'Ожидание запуска');
-    if (controls) { drawRoute(); inspector(); $('[data-hints]').innerHTML = level.hints.map(hint => `<li>${hint}</li>`).join(''); }
+    if (controls) {
+      drawRoute(); inspector(); $('[data-hints]').innerHTML = level.hints.map(hint => `<li>${hint}</li>`).join('');
+      const guide = content.walkthroughs[level.id];
+      text('[data-walkthrough-title]', guide.title);
+      text('[data-walkthrough-cost]', `Стоимость ${number(guide.cost)} из ${number(level.budget)} ед. Все участки — standard.`);
+      $('[data-walkthrough-steps]').innerHTML = guide.steps.map(step => `<li>${step}</li>`).join('');
+    }
     updateMemory();
     if (controls) purchasePreview();
     all('[data-edit], [data-add-site], [name=repeater-type], [name=cable-type]').forEach(node => { node.disabled = running; });

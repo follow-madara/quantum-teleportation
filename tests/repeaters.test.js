@@ -577,3 +577,18 @@ test('resuming a bounded run retains its original sample and time limits', {time
   for (const options of [{targetPairs: 0}, {maxDurationSeconds: Infinity}, {maxSteps: 1.5}]) assert.throws(() => instance.start(options), RangeError);
   instance.destroy();
 });
+
+test('all four walkthroughs match affordable authored designs and contain ordered Russian instructions', () => {
+  assert.deepEqual(Object.keys(repeatersContent.walkthroughs), REPEATER_LEVELS.map(level => level.id));
+  for (const level of REPEATER_LEVELS) {
+    const guide = repeatersContent.walkthroughs[level.id];
+    assert.match(guide.title, /[А-Яа-я]/u);
+    assert.ok(guide.steps.length >= 5);
+    guide.steps.forEach(step => assert.match(step, /[А-Яа-я]/u));
+    const instance = experiment(level.id);
+    instance.applyDesign(level.suggestedDesign);
+    assert.equal(guide.cost, instance.snapshot.budget.spent);
+    assert.ok(guide.cost <= level.budget);
+    instance.destroy();
+  }
+});
