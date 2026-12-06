@@ -1,15 +1,28 @@
 import {tomographyContent} from './experiment-content.js';
 import {integer, mountExperiment, percent} from './experiment-shell.js';
 import {createZExperiment} from './tomography-physics.js';
-import {columns, createProbabilityMap, rows} from './tomography-source.js';
+import {columns, createProbabilityMap, loadProbabilityMap, presetLabels, rows} from './tomography-source.js';
 
 const $ = mountExperiment({
   current: 'tomography.html',
   content: tomographyContent,
   guide: `
     <h2>Запустите измерение</h2>
-    <p class="qst-next-help">Каждый пиксель получает свою серию независимо подготовленных копий кубита.</p>
-    <label class="qst-quick-basis" for="batch">Копий на пиксель за запуск
+    <p class="qst-next-help tomo-next-help">Каждый пиксель получает свою серию независимо подготовленных копий кубита.</p>
+    <label for="picture">Картинка для опыта
+      <select id="picture">
+        ${Object.entries(presetLabels).map(([id, name]) => `<option value="${id}">${name}</option>`).join('')}
+        <option value="random">Случайная</option>
+        <option value="uploaded" id="uploaded-option" hidden disabled>Своя картинка</option>
+      </select>
+    </label>
+    <div class="lab-tools">
+      <button id="upload-picture" type="button">Загрузить свою</button>
+      <button id="another-picture" type="button" hidden>Другая случайная</button>
+    </div>
+    <input id="picture-file" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden>
+    <p id="picture-error" class="qst-notice" role="alert" hidden></p>
+    <label class="qst-quick-basis tomo-batch" for="batch">Копий на пиксель за запуск
       <select id="batch">
         <option value="1">1</option><option value="8">8</option><option value="32">32</option>
         <option value="128">128</option><option value="512">512</option>
@@ -54,8 +67,11 @@ const $ = mountExperiment({
     </div>`,
 });
 
-const probabilities = createProbabilityMap();
-const experiment = createZExperiment(probabilities);
+let activePreset = 'observatory';
+let probabilities = createProbabilityMap(activePreset);
+let experiment = createZExperiment(probabilities);
+let uploadedMap = null;
+let pendingUpload = 0;
 const ctx = $('plate').getContext('2d');
 const image = ctx.createImageData(columns, rows);
 let showingReference = false;
@@ -110,6 +126,58 @@ function render(status) {
   }
   renderPixel();
 }
+
+function changeSource(map, preset, status) {
+  activePreset = preset;
+  probabilities = map;
+  experiment = createZExperiment(probabilities);
+  showingReference = false;
+  $('another-picture').hidden = $('picture').value !== 'random';
+  $('picture-error').hidden = true;
+  render(status);
+}
+
+function chooseRandomPicture() {
+  const choices = Object.keys(presetLabels).filter(preset => preset !== activePreset);
+  const preset = choices[Math.floor(Math.random() * choices.length)];
+  changeSource(createProbabilityMap(preset), preset, 'Выбрана случайная картинка. Начните новую серию.');
+}
+
+$('picture').addEventListener('change', event => {
+  pendingUpload += 1;
+  const picture = event.target.value;
+  if (picture === 'random') {
+    chooseRandomPicture();
+  } else if (picture === 'uploaded') {
+    changeSource(uploadedMap, null, 'Выбрана своя картинка. Начните новую серию.');
+  } else {
+    changeSource(createProbabilityMap(picture), picture, 'Картинка изменена. Начните новую серию.');
+  }
+});
+$('another-picture').addEventListener('click', () => {
+  pendingUpload += 1;
+  chooseRandomPicture();
+});
+$('upload-picture').addEventListener('click', () => $('picture-file').click());
+$('picture-file').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+  const upload = ++pendingUpload;
+  try {
+    const map = await loadProbabilityMap(file);
+    if (upload !== pendingUpload) return;
+    uploadedMap = map;
+    $('uploaded-option').hidden = false;
+    $('uploaded-option').disabled = false;
+    $('picture').value = 'uploaded';
+    changeSource(map, null, 'Своя картинка загружена. Начните новую серию.');
+  } catch {
+    if (upload !== pendingUpload) return;
+    $('picture-error').textContent = 'Не удалось открыть картинку. Выберите исправный файл PNG, JPEG или WebP.';
+    $('picture-error').hidden = false;
+  }
+});
 
 $('experiment-action').addEventListener('click', () => {
   experiment.measure(+$('batch').value);

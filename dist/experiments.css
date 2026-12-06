@@ -128,6 +128,8 @@
   gap: 20px;
   padding: 6px 20px 14px;
 }
+.lab .tomo-next-help { min-height: 0; }
+.lab .tomo-batch { margin-block-start: 18px; }
 .tomo-frame canvas { aspect-ratio: 3 / 2; image-rendering: pixelated; border-radius: inherit; }
 .tomo-frame:focus-visible { z-index: 1; }
 #pixel-mark {
