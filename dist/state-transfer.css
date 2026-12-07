@@ -179,7 +179,7 @@ body { margin: 0; }
   .qst { padding-inline: max(18px, env(safe-area-inset-left)) max(18px, env(safe-area-inset-right)); }
   .qst-header { min-height: 80px; flex-wrap: wrap; gap: 8px; padding-block: 16px; }
   .qst-brand { font-size: 14px; }
-  .qst-experiment-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); width: 100%; gap: 4px; }
+.qst-experiment-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); width: 100%; gap: 4px; }
   .qst-experiment-nav > * { justify-content: center; padding-inline: 5px; font-size: 12px; text-align: center; }
   .qst-scenario-head { display: block; }
   .qst label.qst-scenario { margin: 0 0 26px; }

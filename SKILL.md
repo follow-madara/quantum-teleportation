@@ -104,7 +104,9 @@ description: Единый дизайн Quantum State Transfer для агент�
 - Размещайте прогресс протокола рядом с подсказкой и основной кнопкой. В «Передаче состояния» надпись «Текущая попытка · шаг N из M» следует действиям от подготовки кубита до проверки состояния. После последнего действия появляется «Попытка завершена».
 - Размещайте ссылку на прежний симулятор со сферами Блоха внизу страницы через `legacySimulatorLink`. Проверяйте общий порядок ссылок, выделение текущего эксперимента и доступность всех пунктов на широком и узком экранах.
 
-[Настольный экран лаборатории](docs/screenshots/navigation-transfer-desktop.png) · [Мобильный экран](docs/screenshots/navigation-transfer-mobile.png).
+[Настольный экран лаборатории](docs/screenshots/experiments-links-desktop.png) · [Мобильный экран](docs/screenshots/experiments-links-mobile.png).
+
+[Настольный экран навигации](docs/screenshots/navigation-transfer-desktop.png) · [Мобильный экран навигации](docs/screenshots/navigation-transfer-mobile.png).
 
 ### Основное действие
 

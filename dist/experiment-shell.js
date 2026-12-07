@@ -8,6 +8,8 @@ export const decimal = value => decimalFormat.format(value);
 export const experimentPages = [
   ['quantum-state-transfer.html', 'Передача состояния'],
   ['quantum-repeaters.html', 'Квантовые повторители'],
+  ['cv-teleportation.html', 'Телепортация изображения'],
+  ['tomography.html', 'Квантовая томография'],
 ];
 
 export function experimentHeader(current) {
