@@ -19,8 +19,8 @@ async function checkHeader(current) {
   assert.deepEqual(await page.locator('.qst-experiment-nav > *').allTextContents(), expected);
   assert.equal(await page.locator('.qst-experiment-nav [aria-current=page]').count(), 1);
   assert.equal(await page.locator('.qst-experiment-nav [aria-current=page]').textContent(), current);
-  assert.equal(await page.locator('.qst-header a[href="./"]').count(), 0);
-  assert.equal(await page.locator('.qst-footer a[href="./"]').count(), 1);
+  assert.equal(await page.locator('.qst-header .qst-brand[href="./"]').count(), 1);
+  assert.equal(await page.locator('.qst-footer a[href="bloch-simulator.html"]').count(), 1);
   for (const href of await page.locator('.qst-experiment-nav a').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))) {
     assert.equal((await context.request.get(`${base}/${href}`)).status(), 200);
   }
@@ -104,7 +104,7 @@ try {
 
   await page.locator('.qst-experiment-nav a[href="quantum-state-transfer.html"]').click(); await page.waitForSelector('[data-scenario]');
   await page.locator('.qst-experiment-nav a[href="quantum-repeaters.html"]').click(); await page.waitForSelector('[data-level-select]');
-  await page.locator('.qst-footer a[href="./"]').click(); await page.waitForSelector('[data-local-id=scene] canvas');
+  await page.locator('.qst-footer a[href="bloch-simulator.html"]').click(); await page.waitForSelector('[data-local-id=scene] canvas');
   assert.deepEqual(await page.locator('nav[aria-label="Эксперименты"] a').allTextContents(), expected);
   await page.locator('a[href="quantum-repeaters.html"]').click(); await page.waitForSelector('[data-level-select]');
   assert.deepEqual(errors, []);

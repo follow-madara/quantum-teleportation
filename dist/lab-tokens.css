@@ -1,0 +1,22 @@
+:root {
+  color-scheme: dark;
+  --lab-page: #0e1112;
+  --lab-page-glow: #222827;
+  --lab-ink: #edf0eb;
+  --lab-muted: #a5afac;
+  --lab-panel: #111616;
+  --lab-guide: #111617;
+  --lab-scene: #141819;
+  --lab-toolbar: #171d1d;
+  --lab-readout: #171c1d;
+  --lab-border: #303837;
+  --lab-frame: #3d4946;
+  --lab-selection: #283631;
+  --lab-selection-border: #4c665b;
+  --lab-action: #dfe8d5;
+  --lab-action-ink: #18211a;
+  --lab-focus: #e9f2d4;
+  --lab-radius: 11px;
+  --lab-width: 1360px;
+  --lab-guide-width: 292px;
+}

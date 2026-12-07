@@ -34,7 +34,7 @@ async function install(site, type) {
   await page.locator('[data-action=apply-site]').click();
 }
 try {
-  await page.goto(`${base}/index.html`); await page.waitForSelector('[data-local-id=scene] canvas');
+  await page.goto(`${base}/bloch-simulator.html`); await page.waitForSelector('[data-local-id=scene] canvas');
   await page.evaluate(() => { window.testPersistedRestores = 0; addEventListener('pageshow', event => { if (event.persisted) window.testPersistedRestores++; }); });
   for (let i = 0; i < 3; i++) {
     await page.locator('a[href="quantum-repeaters.html"]').click(); await page.waitForSelector('[data-level-select]');

@@ -14,7 +14,7 @@ export const experimentPages = [
 
 export function experimentHeader(current) {
   return `<header class="qst-header">
-    <a href="quantum-state-transfer.html" class="qst-brand"><span aria-hidden="true">Q</span>Quantum State Transfer</a>
+    <a href="./" class="qst-brand"><span aria-hidden="true">Q</span>Quantum State Transfer</a>
     <nav class="qst-experiment-nav" aria-label="Эксперименты">
       ${experimentPages.map(([href, label]) => href === current
         ? `<span aria-current="page">${label}</span>`
@@ -23,7 +23,7 @@ export function experimentHeader(current) {
   </header>`;
 }
 
-export const legacySimulatorLink = '<a class="qst-legacy" href="./">Прежний симулятор со сферами Блоха</a>';
+export const legacySimulatorLink = '<a class="qst-legacy" href="bloch-simulator.html">Прежний симулятор со сферами Блоха</a>';
 
 export function mountExperiment({current, content, guide, bench}) {
   document.querySelector('#experiment').innerHTML = `

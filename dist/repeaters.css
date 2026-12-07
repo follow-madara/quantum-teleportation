@@ -48,7 +48,6 @@
 @media (max-width: 800px) {
   .rpt .qst-scene { height: 310px; }
   .rpt .qst-heading { padding-block: 25px; }
-  .rpt .qst-guide { margin-block-end: 22px; }
   .rpt .rpt-selection [data-inspector] { grid-template-columns: minmax(0, 1fr); }
   .rpt .qst-panel-body { max-width: 100%; }
 }
