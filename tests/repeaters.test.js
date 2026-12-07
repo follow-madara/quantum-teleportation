@@ -518,3 +518,62 @@ test('Russian educational content is serializable, complete and agrees with leve
   assert.ok(Object.isFrozen(REPEATER_TYPES.advanced));
   assert.ok(Object.isFrozen(CABLES.lowLoss));
 });
+
+test('bounded measurement stops exactly at its sample size inside a large tick', {timeout: 2000}, async () => {
+  const instance = experiment('plain', () => 0);
+  instance.applyDesign(REPEATER_LEVELS[0].suggestedDesign);
+  const completed = new Promise(resolve => instance.subscribe(event => { if (event.type === 'run-complete') resolve(event.snapshot); }));
+  instance.start({intervalMs: 1, stepsPerTick: 1000, targetPairs: 30, maxDurationSeconds: 60, maxSteps: 100000});
+  const result = await completed;
+  assert.equal(result.metrics.pairsDelivered, 30);
+  assert.equal(result.running, false);
+  assert.equal(result.run.stopReason, 'sample-complete');
+  assert.equal(result.run.status, 'completed');
+  await wait(10);
+  assert.equal(instance.snapshot.metrics.pairsDelivered, 30);
+  instance.destroy();
+});
+
+test('unproductive bounded measurements stop at time or transition limits', {timeout: 2000}, async () => {
+  for (const limits of [{maxDurationSeconds: .003}, {maxSteps: 7}]) {
+    const instance = experiment('plain', () => .999999);
+    instance.setRoute(['a', 'm', 'b']);
+    const completed = new Promise(resolve => instance.subscribe(event => { if (event.type === 'run-complete') resolve(event.snapshot); }));
+    instance.start({intervalMs: 1, stepsPerTick: 1000, targetPairs: 30, ...limits});
+    const result = await completed;
+    assert.equal(result.metrics.pairsDelivered, 0);
+    assert.equal(result.running, false);
+    assert.equal(result.run.stopReason, limits.maxSteps ? 'step-limit' : 'time-limit');
+    if (limits.maxSteps) assert.equal(result.run.steps, 7);
+    else assert.ok(result.metrics.durationSeconds >= limits.maxDurationSeconds);
+    instance.destroy();
+  }
+});
+
+test('resuming a bounded run retains its original sample and time limits', {timeout: 2000}, async () => {
+  const instance = experiment('plain', () => 0);
+  instance.applyDesign(REPEATER_LEVELS[0].suggestedDesign);
+  let paused = false;
+  instance.subscribe(event => {
+    if (event.type === 'step' && event.snapshot.metrics.pairsDelivered === 3 && !paused) {
+      paused = true;
+      instance.pause();
+    }
+  });
+  instance.start({intervalMs: 1, stepsPerTick: 100, targetPairs: 5, maxDurationSeconds: 60});
+  while (!paused) await wait(1);
+  const before = instance.snapshot.run;
+  instance.init();
+  const completed = new Promise(resolve => instance.subscribe(event => { if (event.type === 'run-complete') resolve(event.snapshot); }));
+  instance.start({intervalMs: 1, stepsPerTick: 500, resume: true});
+  const result = await completed;
+  assert.equal(result.metrics.pairsDelivered, 5);
+  assert.equal(result.run.startPairs, before.startPairs);
+  assert.equal(result.run.startedAt, before.startedAt);
+  assert.equal(result.run.targetPairs, 5);
+  instance.reset();
+  assert.equal(instance.snapshot.run, null);
+  assert.throws(() => instance.start({resume: true}));
+  for (const options of [{targetPairs: 0}, {maxDurationSeconds: Infinity}, {maxSteps: 1.5}]) assert.throws(() => instance.start(options), RangeError);
+  instance.destroy();
+});

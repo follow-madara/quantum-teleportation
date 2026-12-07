@@ -7,6 +7,7 @@
     "test": "node tests/physics.test.js && node --test tests/state-transfer-*.test.js tests/repeaters*.test.js tests/cv.test.js tests/experiment-*.test.js",
     "start": "node server.mjs",
     "test:browser": "node tests/repeaters-ui.browser.mjs",
-    "test:navigation": "node tests/navigation.browser.mjs"
+    "test:navigation": "node tests/navigation.browser.mjs",
+    "test:usability": "node tests/usability.browser.mjs"
   }
 }
