@@ -1,4 +1,8 @@
 export const scenePalette = Object.freeze({
+  rim: 0x8b96ff,
+  active: 0x7c86ff,
+  markingOpacity: .14,
+  outlineOpacity: .28,
   background: 0x101115,
   sky: 0xf1f2fa,
   ambient: 0x282935,

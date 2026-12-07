@@ -1,3 +1,5 @@
+import {studioLights, cylinder, graphite, ring, beam} from './scene-craft.js';
+import {scenePalette} from './scene-palette.js';
 import * as T from "./vendor/three.module.js";
 export function createScene(host) {
   const events = new AbortController();
@@ -11,14 +13,14 @@ export function createScene(host) {
   renderer.toneMapping = T.ACESFilmicToneMapping;
   host.prepend(renderer.domElement);
   const camera = new T.OrthographicCamera(-4, 4, 2.5, -2.5, 0.1, 100);
-  scene.add(new T.HemisphereLight(0xffffff, 0x8274a5, 2));
+  studioLights(scene);
   const world = new T.Group();
   scene.add(world);
   const spheres = [],
     vectors = [],
     markers = [],
     places = [-2.15, 0, 2.15],
-    colors = [0x2165ff, 0x8434e6, 0x8434e6];
+    colors = [scenePalette.signal, scenePalette.active, scenePalette.correlation];
   for (let n = 0; n < 3; n++) {
     const color = colors[n],
       g = new T.Group();
@@ -38,7 +40,7 @@ export function createScene(host) {
     const lineMat = new T.LineBasicMaterial({
       color,
       transparent: true,
-      opacity: 0.64,
+      opacity: .28,
       toneMapped: false,
     });
     for (let k = -1; k <= 1; k++) {
@@ -88,25 +90,20 @@ export function createScene(host) {
     );
     g.add(marker);
     markers.push(marker);
+    const pedestal = new T.Mesh(cylinder(.69, .74, .12), graphite());
+    pedestal.position.y = -.94;
+    g.add(pedestal, ring(.55, -.87, scenePalette.rim, .5));
+    const lower = new T.Mesh(cylinder(.76, .78, .09), graphite(scenePalette.platform));
+    lower.position.y = -1.04;
+    g.add(lower);
     spheres.push(g);
   }
-  const link = new T.Line(
-    new T.BufferGeometry().setFromPoints([
-      new T.Vector3(0, 1.78, 0),
-      new T.Vector3(0, 2, 0),
-      new T.Vector3(2.15, 2, 0),
-      new T.Vector3(2.15, 1.78, 0),
-    ]),
-    new T.LineDashedMaterial({
-      color: 0x8434e6,
-      dashSize: 0.085,
-      gapSize: 0.065,
-      transparent: true,
-      opacity: 0.7,
-      toneMapped: false,
-    }),
-  );
-  link.computeLineDistances();
+  const link = beam([
+    new T.Vector3(0, 1.6, 0),
+    new T.Vector3(.3, 1.9, 0),
+    new T.Vector3(1.85, 1.9, 0),
+    new T.Vector3(2.15, 1.6, 0),
+  ], scenePalette.correlation, .008);
   world.add(link);
   const classical = new T.Line(
     new T.BufferGeometry().setFromPoints([
@@ -114,7 +111,7 @@ export function createScene(host) {
       new T.Vector3(1.65, -0.35, 0),
     ]),
     new T.LineDashedMaterial({
-      color: 0x2165ff,
+      color: scenePalette.active,
       dashSize: 0.12,
       gapSize: 0.08,
       transparent: true,
@@ -127,7 +124,7 @@ export function createScene(host) {
   world.add(classical);
   const packet = new T.Mesh(
     new T.SphereGeometry(0.06, 16, 16),
-    new T.MeshBasicMaterial({ color: 0x2165ff, toneMapped: false }),
+    new T.MeshBasicMaterial({ color: scenePalette.active, toneMapped: false }),
   );
   packet.visible = false;
   world.add(packet);

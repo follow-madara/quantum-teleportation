@@ -33,7 +33,7 @@
 .qst-home .reset { color: var(--lab-muted); background: none; border: 0; padding: 4px 0; min-height: 42px; text-decoration: underline; text-underline-offset: 3px; }
 .stage { min-width: 0; background: var(--lab-scene); display: flex; flex-direction: column; }
 .stage .qst-scene { height: clamp(315px, 29vw, 395px); flex: 1 0 auto; }
-.qst-3d-label { border-radius: 4px; background: #191a21eb; border-color: var(--lab-frame); }
+.qst-3d-label { border-radius: 4px; }
 .metrics { display: grid; grid-template-columns: .75fr 1.26fr 1.18fr .78fr; margin: 0; border-top: 1px solid var(--lab-border); background: var(--lab-readout); }
 .metrics > div { min-width: 0; padding: 12px 15px 16px; border-right: 1px solid var(--lab-border); }
 .metrics > div:last-child { border-right: 0; }

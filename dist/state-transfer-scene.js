@@ -1,3 +1,4 @@
+import {studioLights, studioFloor, cylinder, moduleDetails, beam} from './scene-craft.js';
 import {scenePalette} from './scene-palette.js';
 import * as T from './vendor/three.module.js';
 
@@ -19,17 +20,8 @@ export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
   renderer.domElement.setAttribute('aria-label', 'Установка из модулей Алисы, Боба, источника и измерительных устройств. Переключатели оборудования доступны в разделе «Изменить установку».');
   host.append(renderer.domElement);
   const camera = new T.OrthographicCamera(-7, 7, 4, -4, .1, 100);
-  scene.add(new T.HemisphereLight(scenePalette.sky, scenePalette.ambient, 2.4));
-  const light = new T.DirectionalLight(scenePalette.signal, 2);
-  light.position.set(-4, 9, 6);
-  scene.add(light);
-  const base = new T.Mesh(new T.BoxGeometry(11.4, .08, 7), new T.MeshStandardMaterial({color: scenePalette.platform, roughness: 1}));
-  base.position.y = -.22;
-  scene.add(base);
-  const grid = new T.GridHelper(11.2, 28, scenePalette.gridAxis, scenePalette.grid);
-  grid.scale.z = 7 / 11.2;
-  grid.position.y = -.17;
-  scene.add(grid);
+  studioLights(scene);
+  scene.add(studioFloor(14, 10));
   const modules = {}, labels = [], interactive = [];
   const reusablePoint = new T.Vector3();
   const raycaster = new T.Raycaster(), pointer = new T.Vector2();
@@ -53,19 +45,20 @@ export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
 
   function edged(geometry, material) {
     const mesh = new T.Mesh(geometry, material);
-    mesh.add(new T.LineSegments(new T.EdgesGeometry(geometry, 25), new T.LineBasicMaterial({color: scenePalette.outline, transparent: true, opacity: .65})));
+    mesh.add(new T.LineSegments(new T.EdgesGeometry(geometry, 25), new T.LineBasicMaterial({color: scenePalette.outline, transparent: true, opacity: scenePalette.outlineOpacity})));
     return mesh;
   }
 
   function module(key, title, x, z, radius, equipment, qubits = 0) {
     const group = new T.Group();
     group.position.set(x, 0, z);
-    const material = new T.MeshStandardMaterial({color: scenePalette.body, roughness: .75, metalness: .25});
-    const body = edged(new T.CylinderGeometry(radius, radius * 1.08, .42, 48), material);
+    const material = new T.MeshStandardMaterial({color: scenePalette.body, roughness: .72, metalness: .25});
+    const body = edged(cylinder(radius, radius * 1.08, .42), material);
     body.position.y = .12;
     group.add(body);
-    for (const y of [.4, .53]) {
-      const ring = new T.Mesh(new T.TorusGeometry(radius * .78, .012, 8, 64), new T.MeshBasicMaterial({color: scenePalette.ring}));
+    const aperture = moduleDetails(group, radius);
+    for (const y of [.42, .47]) {
+      const ring = new T.Mesh(new T.TorusGeometry(radius * .57, .009, 8, 64), new T.MeshBasicMaterial({color: scenePalette.ring}));
       ring.rotation.x = Math.PI / 2;
       ring.position.y = y;
       group.add(ring);
@@ -86,7 +79,7 @@ export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
     }
     const label = caption(key, title, x, 1, z, ['alice', 'bob', 'reference'].includes(key) ? 0 : 2);
     scene.add(group);
-    modules[key] = {group, material, label, lamp, dots};
+    modules[key] = {group, material, label, lamp, dots, aperture};
   }
   module('alice', 'Алиса · A', -3.2, .3, 1, null, 2);
   module('bob', 'Боб · B', 3.2, .3, 1, null, 1);
@@ -107,8 +100,9 @@ export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
     const geometry = new T.BufferGeometry().setFromPoints(curve.getPoints(48));
     const material = dashed ? new T.LineDashedMaterial({color: scenePalette.classical, dashSize: .09, gapSize: .1})
       : new T.LineBasicMaterial({color: scenePalette.correlation});
-    const line = new T.Line(geometry, material);
-    line.computeLineDistances();
+    const line = dashed ? new T.Line(geometry, material) : beam(curve.getPoints(48));
+    if (!dashed) { geometry.dispose(); material.dispose(); }
+    if (dashed) line.computeLineDistances();
     scene.add(line);
     return {line, curve};
   }
@@ -234,9 +228,12 @@ export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
       legend.firstElementChild.hidden = !quantum;
       for (const [key, equipment] of [['source', 'source'], ['bell', 'bellMeasurement'], ['x', 'correctionX'], ['z', 'correctionZ']]) {
         const enabled = !quantum && key === 'bell' || next.config.equipment[equipment];
+        modules[key].aperture.material.emissiveIntensity = enabled ? .7 : .05;
         modules[key].lamp.material.color.setHex(enabled ? scenePalette.lamp : scenePalette.lampDisabled);
         modules[key].material.color.setHex(enabled ? scenePalette.body : scenePalette.bodyDisabled);
       }
+      modules.alice.aperture.material.emissiveIntensity = measured ? .15 : .8;
+      modules.bob.aperture.material.emissiveIntensity = result ? .9 : .1;
       modules.alice.lamp.material.color.setHex(measured ? scenePalette.signal : scenePalette.idle);
       modules.bob.lamp.material.color.setHex(trial?.success === false ? scenePalette.interruption : result ? scenePalette.signal : scenePalette.idle);
       for (const [key, bit] of [['x', 1], ['z', 2]]) if (result?.correction & bit) modules[key].lamp.material.color.setHex(scenePalette.signal);

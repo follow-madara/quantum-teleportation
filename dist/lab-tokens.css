@@ -9,6 +9,7 @@
 :root {
   color-scheme: dark;
   --lab-font: Inter, 'Segoe UI', Arial, sans-serif;
+  --lab-surface-highlight: rgba(255, 255, 255, .06);
   --lab-page: #0d0e10;
   --lab-page-glow: #18191d;
   --lab-ink: #f1f1f3;
