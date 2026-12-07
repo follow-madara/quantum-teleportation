@@ -16,6 +16,7 @@
 телепортации кубита и перейти к четырём полным экспериментам. Прежний симулятор
 со сферами Блоха сохранён на `/bloch-simulator.html`. Действующее оформление описано в
 [SKILL.md](SKILL.md), а снимки собраны в [галерее](docs/screenshots/README.md#тестовый-дизайн-лаборатории).
+Интерфейс использует локальный [Inter Variable 4.1](https://github.com/rsms/inter/releases/tag/v4.1) ([SIL OFL](dist/vendor/inter/OFL.txt)).
 
 Проверка главной, маршрутов, адаптивности и доступности в Chromium:
 `QUANTUM_BROWSER_TOOLS=/tmp/qst-browser npm run test:design`.

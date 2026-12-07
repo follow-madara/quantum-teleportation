@@ -115,9 +115,8 @@ function render(status) {
     for (let pixel = 0; pixel < probabilities.length; pixel += 1) {
       const p = showingReference ? probabilities[pixel] : experiment.estimate(pixel);
       const offset = pixel * 4;
-      image.data[offset] = 15 + 217 * p;
-      image.data[offset + 1] = 22 + 217 * p;
-      image.data[offset + 2] = 22 + 205 * p;
+      const luminance = 16 + 222 * p;
+      image.data[offset] = image.data[offset + 1] = image.data[offset + 2] = luminance;
       image.data[offset + 3] = 255;
     }
     ctx.putImageData(image, 0, 0);
