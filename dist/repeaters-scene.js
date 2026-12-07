@@ -1,3 +1,4 @@
+import {scenePalette} from './scene-palette.js';
 import * as T from './vendor/three.module.js';
 import {memoryCells, routeEdges, segmentEdges, siteTitle} from './repeaters-view.js';
 
@@ -7,7 +8,7 @@ export const REPEATER_VIEWS = Object.freeze([
 
 export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
   const lifecycle = new AbortController(), scene = new T.Scene();
-  scene.background = new T.Color('#141819');
+  scene.background = new T.Color(scenePalette.background);
   const renderer = new T.WebGLRenderer({antialias: true});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = T.SRGBColorSpace;
@@ -24,8 +25,8 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
   let transitionStart = -Infinity, currentSpan = span, fromSpan = span;
   const position = new T.Vector3(10, 12, 14), target = new T.Vector3();
   const fromPosition = position.clone(), fromTarget = target.clone();
-  scene.add(root, new T.HemisphereLight(0xe9efec, 0x252d2c, 2.3));
-  const light = new T.DirectionalLight(0xffffff, 2);
+  scene.add(root, new T.HemisphereLight(scenePalette.sky, scenePalette.ambient, 2.3));
+  const light = new T.DirectionalLight(scenePalette.signal, 2);
   light.position.set(-5, 12, 8);
   scene.add(light);
 
@@ -44,12 +45,12 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
     geometries.forEach(value => value.dispose());
     group.clear();
   }
-  function material(color = 0x30393a) {
+  function material(color = scenePalette.body) {
     return new T.MeshStandardMaterial({color, roughness: .85, metalness: .15});
   }
-  function edged(geometry, color = 0x30393a) {
+  function edged(geometry, color = scenePalette.body) {
     const mesh = new T.Mesh(geometry, material(color));
-    mesh.add(new T.LineSegments(new T.EdgesGeometry(geometry, 25), new T.LineBasicMaterial({color: 0x778280, transparent: true, opacity: .7})));
+    mesh.add(new T.LineSegments(new T.EdgesGeometry(geometry, 25), new T.LineBasicMaterial({color: scenePalette.outline, transparent: true, opacity: .7})));
     return mesh;
   }
   function line(points, color, dashed = false) {
@@ -77,10 +78,10 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
       const body = edged(new T.CylinderGeometry(optical ? .18 : .26, .3, advanced ? .75 : .4, optical ? 8 : 6));
       body.position.y = advanced ? .7 : .52;
       group.add(body);
-      const ring = new T.Mesh(new T.TorusGeometry(.33, .015, 6, 32), new T.MeshBasicMaterial({color: 0xc4d3c5}));
+      const ring = new T.Mesh(new T.TorusGeometry(.33, .015, 6, 32), new T.MeshBasicMaterial({color: scenePalette.ring}));
       ring.rotation.x = Math.PI / 2; ring.position.y = advanced ? 1.13 : .8; group.add(ring);
       if (advanced) {
-        const top = edged(new T.CylinderGeometry(.12, .2, .2, 6), 0x5b6a60);
+        const top = edged(new T.CylinderGeometry(.12, .2, .2, 6), 0x565968);
         top.position.y = 1.2; group.add(top);
       }
     }
@@ -96,31 +97,31 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
     const mapDepth = (Math.max(...zs) - Math.min(...zs)) * 2.2 + 5;
     span = mapWidth * .85 + mapDepth * .65 + 1;
     overviewHeight = Math.max(7.8, mapWidth * .35 + mapDepth * .5 + 1.4);
-    const base = edged(new T.BoxGeometry(mapWidth, .35, mapDepth), 0x202729);
+    const base = edged(new T.BoxGeometry(mapWidth, .35, mapDepth), scenePalette.platform);
     base.position.y = -.3; root.add(base);
-    const grid = new T.GridHelper(Math.max(mapWidth, mapDepth), Math.ceil(Math.max(mapWidth, mapDepth) * 2), 0x44504b, 0x2e3835);
+    const grid = new T.GridHelper(Math.max(mapWidth, mapDepth), Math.ceil(Math.max(mapWidth, mapDepth) * 2), scenePalette.gridAxis, scenePalette.grid);
     grid.position.y = -.1;
     grid.scale.set(mapWidth / Math.max(mapWidth, mapDepth), 1, mapDepth / Math.max(mapWidth, mapDepth)); root.add(grid);
     for (const item of next.level.nodes) {
       const point = new T.Vector3((item.x - centerX) * 1.9, .08, (item.y - centerZ) * 2.2);
       const group = new T.Group(); group.position.copy(point); root.add(group);
-      const body = edged(new T.CylinderGeometry(item.kind === 'city' ? .72 : .48, item.kind === 'city' ? .8 : .53, .22, 6), 0x30393a);
+      const body = edged(new T.CylinderGeometry(item.kind === 'city' ? .72 : .48, item.kind === 'city' ? .8 : .53, .22, 6), scenePalette.body);
       body.userData.selection = {kind: 'site', id: item.id}; group.add(body); interactive.push(body);
       const hit = new T.Mesh(new T.BoxGeometry(1.1, 1.8, 1.1), new T.MeshBasicMaterial({transparent: true, opacity: 0, depthWrite: false}));
       hit.position.y = .7; hit.userData.selection = {kind: 'site', id: item.id}; group.add(hit); interactive.push(hit);
       const cells = [];
       if (item.kind === 'city') {
         for (const [x, z, h] of [[-.3, -.12, .65], [.12, -.22, 1.05], [.3, .13, .55], [-.18, .25, .4]]) {
-          const building = edged(new T.BoxGeometry(.24, h, .26), 0x394440);
+          const building = edged(new T.BoxGeometry(.24, h, .26), 0x3a3d49);
           building.position.set(x, h / 2 + .15, z); group.add(building);
           building.userData.selection = body.userData.selection; interactive.push(building);
         }
       }
       for (let i = 0; i < 4; i++) {
-        const cell = edged(new T.BoxGeometry(.14, .09, .16), 0x34413a);
+        const cell = edged(new T.BoxGeometry(.14, .09, .16), 0x373949);
         cell.position.set((i - 1.5) * .19, .2, .37); group.add(cell); cells.push(cell);
       }
-      const purifier = new T.Mesh(new T.TorusGeometry(.38, .025, 6, 32), new T.MeshBasicMaterial({color: 0xdfe8d5}));
+      const purifier = new T.Mesh(new T.TorusGeometry(.38, .025, 6, 32), new T.MeshBasicMaterial({color: scenePalette.success}));
       purifier.rotation.x = Math.PI / 2; purifier.position.y = .34; purifier.visible = false; group.add(purifier);
       nodes.set(item.id, {group, point, body, cells, purifier, equipment: null, equipmentType: null, item});
       label(item.id, siteTitle(next.level, item.id), point.clone().add(new T.Vector3(0, item.kind === 'city' ? 1.4 : 1.2, 0)), item.kind === 'city');
@@ -128,17 +129,17 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
     for (const edge of next.level.edges) {
       const a = nodes.get(edge.from).point.clone(), b = nodes.get(edge.to).point.clone();
       a.y = b.y = .25;
-      const available = line([a, b], 0x64726b, true); root.add(available);
-      const fiber = line([a.clone().setY(.29), b.clone().setY(.29)], 0x7f9b91); root.add(fiber);
+      const available = line([a, b], scenePalette.idle, true); root.add(available);
+      const fiber = line([a.clone().setY(.29), b.clone().setY(.29)], scenePalette.correlation); root.add(fiber);
       const offset = new T.Vector3().subVectors(b, a).normalize().cross(new T.Vector3(0, 1, 0)).multiplyScalar(.075);
-      const second = line([a.clone().add(offset).setY(.29), b.clone().add(offset).setY(.29)], 0xdfe8d5); root.add(second);
+      const second = line([a.clone().add(offset).setY(.29), b.clone().add(offset).setY(.29)], scenePalette.success); root.add(second);
       const hit = new T.Mesh(new T.TubeGeometry(new T.LineCurve3(a, b), 1, .17, 6, false), new T.MeshBasicMaterial({transparent: true, opacity: 0, depthWrite: false}));
       hit.userData.selection = {kind: 'edge', id: edge.id}; root.add(hit); interactive.push(hit);
       edges.set(edge.id, {available, fiber, second});
       const middle = a.clone().lerp(b, .5);
       if (edge.terrain === 'mountain') {
         for (let i = 0; i < 3; i++) {
-          const mountain = edged(new T.ConeGeometry(.7 + i * .12, 1.1 + i * .25, 5), 0x303a38);
+          const mountain = edged(new T.ConeGeometry(.7 + i * .12, 1.1 + i * .25, 5), 0x333540);
           mountain.position.set(middle.x + (i - 1) * .7, .5 + i * .12, middle.z - .95 - i * .3); root.add(mountain);
         }
         label(`terrain-${edge.id}`, 'Горный хребет', middle.clone().add(new T.Vector3(0, 1.9, -1.3)));
@@ -148,15 +149,15 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
     if (riverEdge) {
       const riverX = nodes.get(riverEdge.from).point.x + .8;
       const points = Array.from({length: 25}, (_, i) => new T.Vector3(riverX + Math.sin(i * .35) * .25, .015, -mapDepth / 2 + i / 24 * mapDepth));
-      const river = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points), 48, .21, 6, false), material(0x3d5a5a)); root.add(river);
-      root.add(line(points.map(p => p.clone().add(new T.Vector3(.2, .03, 0))), 0x77948e));
+      const river = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points), 48, .21, 6, false), material(0x39476a)); root.add(river);
+      root.add(line(points.map(p => p.clone().add(new T.Vector3(.2, .03, 0))), 0x8394bf));
       label('river', 'Река', new T.Vector3(riverX, .2, -mapDepth / 2 + .3));
     }
     const a = nodes.get(next.level.endpoints[0]).point.clone(), b = nodes.get(next.level.endpoints[1]).point.clone();
     const arc = new T.QuadraticBezierCurve3(a.clone().setY(1.4), a.clone().lerp(b, .5).setY(3.4), b.clone().setY(1.4));
-    finalLink = line(arc.getPoints(48), 0xc9dbbf); root.add(finalLink);
+    finalLink = line(arc.getPoints(48), scenePalette.success); root.add(finalLink);
     classical = new T.Group(); root.add(classical);
-    packet = new T.Mesh(new T.BoxGeometry(.15, .15, .15), new T.MeshBasicMaterial({color: 0xffffff})); root.add(packet);
+    packet = new T.Mesh(new T.BoxGeometry(.15, .15, .15), new T.MeshBasicMaterial({color: scenePalette.signal})); root.add(packet);
     currentSpan = fromSpan = span; transitionStart = -Infinity;
   }
   function positionLabels() {
@@ -199,12 +200,12 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
     let animating = progress < 1;
     for (const [id, node] of nodes) {
       const pulse = pulses.get(`site:${id}`), glowing = pulse && time < pulse.until;
-      node.body.material.color.setHex(glowing ? pulse.color : presentation.selection?.id === id && presentation.selection.kind === 'site' ? 0x607165 : 0x30393a);
+      node.body.material.color.setHex(glowing ? pulse.color : presentation.selection?.id === id && presentation.selection.kind === 'site' ? 0x565c84 : scenePalette.body);
       if (glowing) animating = true;
     }
     for (const [id, edge] of edges) {
       const pulse = pulses.get(`edge:${id}`), glowing = pulse && time < pulse.until;
-      edge.fiber.material.color.setHex(glowing ? pulse.color : presentation.selection?.kind === 'edge' && presentation.selection.id === id ? 0xdfe8d5 : 0x7f9b91);
+      edge.fiber.material.color.setHex(glowing ? pulse.color : presentation.selection?.kind === 'edge' && presentation.selection.id === id ? scenePalette.success : scenePalette.correlation);
       if (glowing) animating = true;
     }
     const packetAge = (time - packetStart) / 1100;
@@ -242,7 +243,7 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
       for (const [id, edge] of edges) {
         edge.fiber.visible = selectedEdges.has(id); edge.available.visible = !edge.fiber.visible;
         edge.second.visible = edge.fiber.visible && next.design.cables[id] === 'lowLoss';
-        edge.available.material.color.setHex(selection?.kind === 'edge' && selection.id === id ? 0xdfe8d5 : 0x64726b);
+        edge.available.material.color.setHex(selection?.kind === 'edge' && selection.id === id ? scenePalette.success : scenePalette.idle);
       }
       for (const [id, node] of nodes) {
         equipment(node, next.design.repeaters[id]?.type ?? null);
@@ -250,8 +251,8 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
         const cells = memoryCells(next, id);
         node.cells.forEach((cell, i) => {
           cell.visible = i < cells.length;
-          cell.material.color.setHex(0x34413a);
-          if (cells[i]?.filled) cell.material.color.lerp(new T.Color(0xdfe8d5), cells[i].visibility);
+          cell.material.color.setHex(0x373949);
+          if (cells[i]?.filled) cell.material.color.lerp(new T.Color(scenePalette.success), cells[i].visibility);
           cell.scale.y = cells[i]?.filled ? 1.8 : 1;
         });
       }
@@ -261,7 +262,7 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
         if (next.design.route.length) {
           const points = next.design.route.map(id => nodes.get(id).point.clone().setY(.5));
           curve = new T.CatmullRomCurve3(points, false, 'centripetal');
-          classical.add(line(curve.getPoints(60), 0xa0aaa6, true));
+          classical.add(line(curve.getPoints(60), scenePalette.classical, true));
         }
       }
       classical.visible = Boolean(next.simulation?.pending);
@@ -271,14 +272,14 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
         if (item.type === 'classical-message') packetStart = now;
         if (item.type === 'swapping') {
           const id = next.network?.nodes.find(node => node.id === item.nodeId)?.siteId;
-          if (id) pulses.set(`site:${id}`, {until: now + 500, color: item.success ? 0xdfe8d5 : 0x987b70});
+          if (id) pulses.set(`site:${id}`, {until: now + 500, color: item.success ? scenePalette.success : scenePalette.interruption});
         }
         if (item.type === 'memory-timeout') {
           const block = next.network?.blocks[item.blockId];
           const ids = block ? [block.left.id, block.right.id].map(index => index === 0 ? next.level.endpoints[0] : index === next.network.links.length ? next.level.endpoints[1] : next.network.nodes.find(node => node.id === index)?.siteId) : next.level.endpoints;
-          for (const id of ids) if (id) pulses.set(`site:${id}`, {until: now + 500, color: 0x987b70});
+          for (const id of ids) if (id) pulses.set(`site:${id}`, {until: now + 500, color: scenePalette.interruption});
         }
-        if (item.type === 'segment-success') for (const id of segmentEdges(next, item.segmentId)) pulses.set(`edge:${id}`, {until: now + 500, color: 0xdfe8d5});
+        if (item.type === 'segment-success') for (const id of segmentEdges(next, item.segmentId)) pulses.set(`edge:${id}`, {until: now + 500, color: scenePalette.success});
       }
       if (changedLevel) { fromPosition.set(10, 12, 14); fromTarget.set(0, 0, 0); }
       requestPaint();
