@@ -43,7 +43,7 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
     <section class="qst-workbench" aria-label="Ландшафт и состояние сети">
       <div class="qst-scene-toolbar"><span>Изометрическая карта / <span data-map-length></span></span><div class="qst-views" role="group" aria-label="Ракурс камеры">${REPEATER_VIEWS.map(item => `<button type="button" data-view="${item.id}" aria-pressed="${item.id === 'overview'}">${item.label}</button>`).join('')}</div></div>
       <div class="qst-scene" data-scene></div>
-      <div class="rpt-legend"><span><i></i>standard</span><span><i class="double"></i>lowLoss</span><span><i class="dashed"></i>Обычное сообщение</span><span>○ Очистка</span></div>
+      <div class="rpt-legend"><span><i></i>standard</span><span><i class="double"></i>lowLoss</span><span><i class="dashed"></i>Обычное сообщение</span><span>Нижнее кольцо: очистка</span></div>
       <div class="qst-scene-caption"><span data-map-note>Выберите трассу между городами</span><span>Площадку или ребро можно выбрать нажатием</span></div>
       <div class="qst-metrics" aria-label="Результаты сети">
         <div><span>Средняя точность</span><strong data-metric="meanFidelity">—</strong></div>
@@ -53,7 +53,7 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
         <div><span>Сбросы памяти</span><strong data-metric="memoryTimeouts">0</strong></div>
         <div><span>Доставлено пар</span><strong data-metric="pairsDelivered">0</strong></div>
       </div>
-      <p class="rpt-event-note" data-event-note>Ожидание запуска</p>
+      <p class="rpt-event-note" data-event-note>Ожидание запуска</p><p class="qst-muted rpt-map-help">Песочная подсветка — отказ или сброс памяти. Светлые ячейки — сохранённые пары. Дуга показывает последнюю доставленную пару.</p>
       <section class="rpt-selection" aria-label="Выбранный объект"><p data-selection-title>Выберите площадку или участок</p><div data-inspector></div><div class="rpt-memory" data-memory></div></section>
     </section></div>
     <div class="qst-explore">
@@ -61,14 +61,14 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
         <p class="qst-muted">Начните в городе A и последовательно выберите соседние пункты до города B. Точка без повторителя только соединяет кабель.</p>
         <ol class="rpt-route" data-route aria-label="Выбранный путь"></ol><div class="rpt-route-choices" data-route-choices></div>
         <div class="rpt-controls"><button type="button" data-action="route-back" data-edit>Убрать последний участок</button><button type="button" data-action="route-new" data-edit>Новая трасса и сброс сети</button></div>
-        <p class="qst-muted">Новая трасса возвращает бюджет и очищает измерение. Готовый путь применяется целиком.</p><div class="rpt-site-list" data-edge-list aria-label="Выбор участка кабеля"></div>
+        <p class="qst-muted">Бюджет — условие задачи: выгодный путь не всегда самый короткий. Новая трасса возвращает бюджет и очищает измерение. Готовый путь применяется целиком.</p><button type="button" data-action="example" data-edit>Собрать рабочий пример уровня</button><p class="qst-muted">Пример заменяет текущую сеть и очищает статистику. Затем можно менять приборы и сравнивать результат.</p><div class="rpt-site-list" data-edge-list aria-label="Выбор участка кабеля"></div>
       </div></details>
       <details class="qst-disclosure" data-equipment-panel><summary><span>Изменить оборудование<small>Повторители, память и очистка</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body">
         <div class="rpt-site-list" data-site-list aria-label="Выбор площадки"></div><p class="qst-muted">Выбранный объект настраивается в панели под картой. Изменение установки начинает новое измерение.</p>
         ${Object.entries(content.equipment).map(([type, item]) => `<article><h3>${item.title} · ${REPEATER_TYPES[type].cost} ед.</h3><p class="qst-muted">${item.text} Fswap = ${percent(REPEATER_TYPES[type].swapFidelity)}, Tmem = ${number(REPEATER_TYPES[type].memorySeconds)} с.</p></article>`).join('')}
       </div></details>
       <details class="qst-disclosure" data-statistics-panel><summary><span>Наблюдать работу сети<small>Скорость воспроизведения, память и журнал событий</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body">
-        <label>Темп симуляции<select name="speed">${option(1, 'Наблюдение: один переход за такт')}${option(100, 'Измерение: 100 переходов за такт')}${option(500, 'Длинная серия: 500 переходов за такт')}</select></label>
+        <label>Режим запуска<select name="runMode">${option('measurement', 'Измерение с автоматической остановкой')}${option('continuous', 'Непрерывное наблюдение — до паузы')}</select></label><p class="qst-muted" data-run-help></p><label>Темп симуляции<select name="speed">${option(1, 'Наблюдение: один переход за такт')}${option(100, 'Измерение: 100 переходов за такт')}${option(500, 'Длинная серия: 500 переходов за такт')}</select></label>
         <p class="qst-muted">Темп меняет скорость просмотра. Затухание, ожидание памяти и доставка сообщений рассчитываются в секундах модели.</p>
         <p data-statistics></p><div class="rpt-tables" data-link-table role="region" tabindex="0" aria-label="Прокручиваемая таблица сегментов"></div><div class="rpt-tables" data-memory-table role="region" tabindex="0" aria-label="Прокручиваемая таблица памяти"></div>
         <h3>Последние события</h3><ol class="rpt-log" data-log tabindex="0" aria-label="Журнал событий"></ol>
@@ -92,6 +92,12 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
     errorText = '';
     try { action(); } catch (error) { errorText = explainError(error); }
     flush();
+  }
+  function launch({resume = false} = {}) {
+    active(); scene?.resume();
+    if (!resume && $('[name=runMode]').value === 'measurement') experiment.reset();
+    experiment.start({intervalMs: 40, stepsPerTick: Number($('[name=speed]').value), resume,
+      ...(!resume && $('[name=runMode]').value === 'measurement' ? {targetPairs: snapshot.level.targets.minimumPairs, maxDurationSeconds: 60, maxSteps: 100000} : {})});
   }
   function active() { if (snapshot.status === 'paused') experiment.init(); }
   function stop() { if (snapshot.running) experiment.pause(); }
@@ -132,6 +138,24 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
       panel.append(note);
     }
   }
+  function purchasePreview() {
+    let note = $('[data-purchase]');
+    if (!selection || !snapshot.network) return;
+    let difference = null, installedTitle = '';
+    if (selection.kind === 'site' && $('[name=repeater-type]')) {
+      const type = $('[name=repeater-type]').value;
+      installedTitle = shortTypes[snapshot.design.repeaters[selection.id]?.type] ?? 'без повторителя';
+      difference = (REPEATER_TYPES[type]?.cost ?? 0) - (REPEATER_TYPES[snapshot.design.repeaters[selection.id]?.type]?.cost ?? 0);
+    } else if (selection.kind === 'edge' && $('[name=cable-type]')) {
+      const edge = snapshot.level.edges.find(edge => edge.id === selection.id);
+      installedTitle = snapshot.design.cables[selection.id] ?? 'standard';
+      difference = fiberSpan({...edge, cable: $('[name=cable-type]').value}).cost - fiberSpan({...edge, cable: snapshot.design.cables[selection.id] ?? 'standard'}).cost;
+    }
+    if (difference === null) return;
+    if (!note) { note = document.createElement('p'); note.dataset.purchase = ''; note.className = 'qst-muted'; $('[data-inspector]').append(note); }
+    const remaining = snapshot.budget.remaining - difference;
+    note.textContent = `Установлено: ${installedTitle}. ${difference >= 0 ? 'Доплата' : 'Возврат'} ${number(Math.abs(difference))} ед. ${remaining >= 0 ? `Останется ${number(remaining)} ед.` : `Не хватает ${number(-remaining)} ед. Выберите дешевле или демонтируйте другой узел.`}`;
+  }
   function updateMemory() {
     if (selection?.kind === 'site') {
       const cells = memoryCells(snapshot, selection.id);
@@ -157,30 +181,40 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
     text('[data-target-pairs]', `≥ ${level.targets.minimumPairs} пар`);
     $('[data-level-select]').value = level.id;
     text('[data-network-progress]', !network ? 'Построение сети · выбор трассы' : !m.rounds ? 'Сеть подготовлена · начните измерение' : snapshot.simulation.pending ? 'Текущий цикл · доставка инструкции' : snapshot.simulation.lastPair?.timeSeconds === snapshot.simulation.timeSeconds ? 'Пара доставлена · цикл завершён' : `Текущий цикл · раунд ${number(m.rounds)}`);
+    const resumed = snapshot.run?.status === 'paused', finished = snapshot.run?.status === 'completed';
+    const measure = $('[name=runMode]').value === 'measurement';
+    text('[data-run-help]', `Измерение завершается после ${level.targets.minimumPairs} доставленных пар либо по лимиту 60 секунд модели / 100 000 переходов. Непрерывное наблюдение останавливается вручную.`);
     const passed = assessment.passed, lastLevel = level.id === REPEATER_LEVELS.at(-1).id;
-    text('[data-next-title]', running ? 'Наблюдайте за сетью' : !network ? 'Соедините два города' : passed ? 'Сеть выполняет требования' : 'Испытайте построенную сеть');
-    text('[data-next-help]', running ? 'Участки создают пары независимо. Память ждёт соседей; ошибки и потери входят в итоговую скорость.' : !network ? level.hints[0] : passed ? 'Сравните другую установку или переходите к следующей задаче.' : 'Запустите накопление статистики. Для медленного разбора используйте один шаг.');
-    text('[data-action=primary]', running ? 'Приостановить сеть' : !network ? 'Выбрать трассу →' : passed && !lastLevel ? 'Следующий уровень →' : 'Запустить сеть →');
+    text('[data-next-title]', running ? 'Наблюдайте за сетью' : !network ? 'Соедините два города' : passed ? 'Сеть выполняет требования' : finished ? 'Измерение завершено' : 'Испытайте построенную сеть');
+    text('[data-next-help]', running ? snapshot.run?.kind === 'measurement' ? `Собираем ${level.targets.minimumPairs} пар. После измерения сеть остановится сама; при неудаче сработает лимит времени.` : 'Непрерывное наблюдение. Остановите сеть кнопкой «Приостановить», когда будет достаточно данных.' : !network ? level.hints[0] : passed ? 'Сравните другую установку или переходите к следующей задаче.' : `Измерьте сеть до ${level.targets.minimumPairs} пар или лимита времени. Для разбора одного события используйте «Один шаг».`);
+    text('[data-action=primary]', running ? 'Приостановить сеть' : !network ? 'Выбрать трассу →' : passed && !lastLevel ? 'Следующий уровень →' : resumed ? snapshot.run.kind === 'continuous' ? 'Продолжить наблюдение →' : 'Продолжить измерение →' : measure ? finished ? 'Повторить измерение →' : 'Измерить сеть →' : 'Запустить наблюдение →');
     text('[data-budget]', `${number(snapshot.budget.remaining)} ед.`);
     text('[data-budget-detail]', `Потрачено ${number(snapshot.budget.spent)} из ${number(snapshot.budget.limit)} ед.`);
     $('[data-budget-meter]').max = snapshot.budget.limit; $('[data-budget-meter]').value = snapshot.budget.remaining;
     all('[data-metric]').forEach(node => { node.textContent = node.dataset.metric === 'meanFidelity' ? percent(m?.meanFidelity) : number(m?.[node.dataset.metric] ?? (['meanLatencySeconds'].includes(node.dataset.metric) ? null : 0)); });
     text('[data-map-length]', network ? `${number(network.lengthKm)} км` : 'Трасса не выбрана');
     text('[data-map-note]', snapshot.simulation?.lastPair ? `Последняя доставленная пара: F ${percent(snapshot.simulation.lastPair.fidelity)}${snapshot.simulation.lastPair.entangled ? ' · F > 0,5' : ' · свидетель не пройден'}` : network ? 'Выберите площадку для настройки повторителя' : `Продолжите путь из ${siteTitle(level, draft.at(-1))}`);
-    text('[data-goal-state]', passed ? 'Цель уровня выполнена' : !network ? 'Сначала выберите трассу' : `Доставлено ${m.pairsDelivered} / ${level.targets.minimumPairs} пар для оценки`);
+    text('[data-goal-state]', passed ? 'Цель уровня выполнена' : !network ? 'Сначала выберите трассу' : m.pairsDelivered < level.targets.minimumPairs ? `Получено ${m.pairsDelivered} пар. Для оценки нужно минимум ${level.targets.minimumPairs}.` : `Выборка готова: ${m.pairsDelivered} пар (минимум ${level.targets.minimumPairs}).`);
     $('[data-goal-state]').classList.toggle('rpt-success', passed);
-    const failure = assessment.reasons.find(reason => reason !== 'collect-data') ?? 'collect-data';
-    const diagnostic = assessment.diagnostics[0];
     if (!running || performance.now() - lastAnnouncement > 1500 || passed) {
-      text('[data-status]', passed ? 'Сеть прошла пороги точности, скорости и размера выборки.' : !network ? 'Продолжите трассу кнопками в разделе ниже или нажатием на соседнюю площадку.' : `${content.failures[assessment.reasons.includes('collect-data') ? 'collect-data' : failure].text}${diagnostic ? ` ${content.failures[diagnostic].text}` : ''}`);
+      const reasons = [];
+      if (network) {
+        if (m.meanFidelity !== null && m.meanFidelity < level.targets.fidelity) reasons.push(`Точность ${percent(m.meanFidelity)} ниже порога ${percent(level.targets.fidelity)}.`);
+        if (m.effectiveRateHz < level.targets.effectiveRateHz && m.pairsDelivered >= level.targets.minimumPairs) reasons.push(`Скорость ${number(m.effectiveRateHz)} пары/с ниже нужных ${number(level.targets.effectiveRateHz)}.`);
+        if (m.memoryTimeouts) reasons.push(`Сбросов памяти: ${number(m.memoryTimeouts)}. ${content.failures['memory-expired'].text}`);
+        else if (assessment.diagnostics.includes('fiber-loss')) reasons.push(content.failures['fiber-loss'].text);
+      }
+      const stopText = finished ? snapshot.run.stopReason === 'sample-complete' ? 'Измерение завершено: выборка собрана.' : snapshot.run.stopReason === 'time-limit' ? 'Измерение остановлено: достигнут лимит 60 секунд модели.' : 'Измерение остановлено: достигнут лимит числа переходов.' : '';
+      text('[data-status]', !network ? 'Продолжите трассу кнопками в разделе ниже или нажатием на соседнюю площадку. Для первого знакомства можно собрать рабочий пример.' : passed ? `${stopText} Сеть прошла пороги точности, скорости и размера выборки.` : [stopText, ...reasons, m.pairsDelivered < level.targets.minimumPairs ? 'Данных пока недостаточно для оценки цели.' : 'Измените установку и сравните новое измерение.'].filter(Boolean).join(' '));
       lastAnnouncement = performance.now();
     }
     $('[data-error]').hidden = !errorText; text('[data-error]', errorText);
-    const lastEvent = events.at(-1);
+    const lastEvent = events.findLast(item => item.type === 'memory-timeout') ?? events.at(-1);
     if (lastEvent) text('[data-event-note]', `${content.events[lastEvent.type]} · ${number(lastEvent.timeSeconds)} с модели`);
     else if (!m?.durationSeconds) text('[data-event-note]', 'Ожидание запуска');
     if (controls) { drawRoute(); inspector(); $('[data-hints]').innerHTML = level.hints.map(hint => `<li>${hint}</li>`).join(''); }
     updateMemory();
+    if (controls) purchasePreview();
     all('[data-edit], [data-add-site], [name=repeater-type], [name=cable-type]').forEach(node => { node.disabled = running; });
     $('[data-action=step]').disabled = !network || running;
     $('[data-action=reset]').disabled = !network;
@@ -233,6 +267,7 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
       if (flushTimer === null) flushTimer = setTimeout(() => flush(), 80);
     } else {
       if (event.type === 'reset' || event.type === 'design' || event.type === 'level') { journal = []; pendingEvents = []; }
+      if (event.type === 'run-complete') scene?.pause();
       if (event.type === 'error') errorText = 'Симуляция приостановлена из-за ошибки. Сбросьте измерение и повторите запуск.';
       flush();
     }
@@ -252,8 +287,13 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
           if (!snapshot.network) { $('[data-route-panel]').open = true; $('[data-route-choices] button')?.focus(); }
           else if (snapshot.running) { experiment.pause(); scene?.pause(); }
           else if (snapshot.assessment.passed && snapshot.level.id !== REPEATER_LEVELS.at(-1).id) setLevel(REPEATER_LEVELS[REPEATER_LEVELS.findIndex(level => level.id === snapshot.level.id) + 1].id);
-          else { active(); scene?.resume(); experiment.start({intervalMs: 40, stepsPerTick: Number($('[name=speed]').value)}); }
+          else launch({resume: snapshot.run?.status === 'paused'});
           break;
+        case 'example': {
+          stop(); const design = snapshot.level.suggestedDesign;
+          draft = [...design.route]; selection = {kind: 'site', id: draft[1]};
+          experiment.applyDesign(design); render({controls: true}); break;
+        }
         case 'step': active(); experiment.step(); break;
         case 'reset': experiment.reset(); errorText = ''; scene?.pause(); break;
         case 'route-new': stop(); experiment.reset({keepDesign: false}); draft = [snapshot.level.endpoints[0]]; selection = null; render({controls: true}); break;
@@ -276,7 +316,9 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
       $('[name=purification]').disabled = event.target.value !== 'advanced';
       if (event.target.value !== 'advanced') $('[name=purification]').checked = false;
     }
-    if (event.target.name === 'speed' && snapshot.running) perform(() => { experiment.pause(); experiment.init(); experiment.start({intervalMs: 40, stepsPerTick: Number(event.target.value)}); });
+    if (event.target.name === 'repeater-type' || event.target.name === 'cable-type') purchasePreview();
+    if (event.target.name === 'runMode') perform(() => { stop(); experiment.reset(); });
+    if (event.target.name === 'speed' && snapshot.running) perform(() => { experiment.pause(); launch({resume: true}); });
   }, {signal: lifecycle.signal});
   host.addEventListener('keydown', event => {
     if (event.key === 'Escape' && event.target.closest('.qst-views')) {

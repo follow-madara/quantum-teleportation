@@ -85,6 +85,7 @@ export class RepeatersExperiment {
   #timer = null;
   #generation = 0;
   #lastError = null;
+  #run = null;
 
   constructor({level = 'plain', random = Math.random} = {}) {
     if (typeof random !== 'function') throw new TypeError('random must be a function');
@@ -128,7 +129,7 @@ export class RepeatersExperiment {
       design: this.#design, network: this.#chain, simulation: this.#state, metrics,
       budget: {limit: this.#level.budget, spent: this.#chain?.budgetSpent ?? 0,
         remaining: this.#level.budget - (this.#chain?.budgetSpent ?? 0)},
-      assessment: this.#assessment(metrics), lastError: this.#lastError});
+      assessment: this.#assessment(metrics), lastError: this.#lastError, run: this.#run});
   }
 
   subscribe(listener) {
@@ -159,6 +160,7 @@ export class RepeatersExperiment {
   pause() {
     this.#alive();
     if (this.#status === 'new') throw new Error('Experiment is not initialized');
+    if (this.#run?.status === 'running') this.#run.status = 'paused';
     this.#stop();
     this.#status = 'paused';
     this.#emit('pause');
@@ -169,6 +171,7 @@ export class RepeatersExperiment {
     this.#alive();
     if (typeof keepDesign !== 'boolean') throw new TypeError('keepDesign must be boolean');
     this.#stop();
+    this.#run = null;
     if (!keepDesign) {
       this.#design = {route: [], repeaters: {}, cables: {}};
       this.#chain = null;
@@ -182,6 +185,7 @@ export class RepeatersExperiment {
   destroy() {
     if (this.#status === 'destroyed') return;
     this.#stop();
+    this.#run = null;
     this.#status = 'destroyed';
     this.#chain = null;
     this.#state = null;
@@ -195,6 +199,7 @@ export class RepeatersExperiment {
     this.#editable();
     const level = levelById(id);
     this.#stop();
+    this.#run = null;
     this.#level = level;
     this.#design = {route: [], repeaters: {}, cables: {}};
     this.#chain = null;
@@ -209,6 +214,7 @@ export class RepeatersExperiment {
     const design = structuredClone({route, repeaters, cables});
     const chain = compileDesign(this.#level, design);
     this.#stop();
+    this.#run = null;
     this.#design = design;
     this.#chain = chain;
     this.#state = chain ? createNetworkState(chain) : null;
@@ -247,7 +253,19 @@ export class RepeatersExperiment {
 
   #advance() {
     this.#state = stepNetwork(this.#chain, this.#state, {random: this.#random});
+    const run = this.#run;
+    if (run && run.status !== 'completed') run.steps++;
     this.#emit('step');
+    if (!run || this.#run !== run || run.status === 'completed') return;
+    const reason = run.targetPairs !== null && this.#state.stats.pairsDelivered - run.startPairs >= run.targetPairs ? 'sample-complete'
+      : run.maxDurationSeconds !== null && this.#state.timeSeconds - run.startedAt >= run.maxDurationSeconds ? 'time-limit'
+        : run.maxSteps !== null && run.steps >= run.maxSteps ? 'step-limit' : null;
+    if (reason) {
+      this.#stop();
+      run.status = 'completed';
+      run.stopReason = reason;
+      this.#emit('run-complete');
+    }
   }
 
   step() {
@@ -264,12 +282,21 @@ export class RepeatersExperiment {
     return this.snapshot;
   }
 
-  start({intervalMs = 30, stepsPerTick = 1} = {}) {
+  start({intervalMs = 30, stepsPerTick = 1, targetPairs = null, maxDurationSeconds = null, maxSteps = null, resume = false} = {}) {
     this.#ready();
     if (!Number.isFinite(intervalMs) || intervalMs < 1 || intervalMs > 1000
       || !Number.isSafeInteger(stepsPerTick) || stepsPerTick < 1 || stepsPerTick > 1000) {
       throw new RangeError('Expected interval 1–1000 ms and 1–1000 steps per tick');
     }
+    if (targetPairs !== null && (!Number.isSafeInteger(targetPairs) || targetPairs < 1)
+      || maxDurationSeconds !== null && (!Number.isFinite(maxDurationSeconds) || maxDurationSeconds <= 0)
+      || maxSteps !== null && (!Number.isSafeInteger(maxSteps) || maxSteps < 1)
+      || typeof resume !== 'boolean') throw new RangeError('Invalid run limits');
+    if (resume && this.#run?.status !== 'paused') throw new Error('No paused run to resume');
+    if (!resume) this.#run = {kind: targetPairs === null && maxDurationSeconds === null && maxSteps === null ? 'continuous' : 'measurement',
+      targetPairs, maxDurationSeconds, maxSteps, steps: 0, startPairs: this.#state.stats.pairsDelivered,
+      startedAt: this.#state.timeSeconds, status: 'running', stopReason: null};
+    else this.#run.status = 'running';
     this.#running = true;
     const generation = this.#generation;
     const tick = () => {
@@ -281,6 +308,7 @@ export class RepeatersExperiment {
       } catch (error) {
         this.#stop();
         this.#status = 'paused';
+        if (this.#run) this.#run.status = 'paused';
         this.#lastError = {code: error.code ?? 'simulation-error', message: error.message};
         this.#emit('error');
         return;

@@ -6,7 +6,9 @@ import {experimentPages, experimentHeader, legacySimulatorLink} from '../dist/ex
 test('shared navigation registers existing laboratory routes in one stable order', () => {
   assert.deepEqual(experimentPages, [
     ['quantum-state-transfer.html', 'Передача состояния'],
-    ['quantum-repeaters.html', 'Квантовые повторители']
+    ['quantum-repeaters.html', 'Квантовые повторители'],
+    ['cv-teleportation.html', 'Телепортация изображения'],
+    ['tomography.html', 'Квантовая томография']
   ]);
   assert.equal(new Set(experimentPages.map(([href]) => href)).size, experimentPages.length);
   for (const [href] of experimentPages) assert.ok(existsSync(new URL(`../dist/${href}`, import.meta.url)));

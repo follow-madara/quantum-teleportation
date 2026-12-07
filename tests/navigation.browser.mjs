@@ -13,7 +13,7 @@ const page = await context.newPage();
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 const capture = process.argv.includes('--screenshots');
-const expected = ['Передача состояния', 'Квантовые повторители'];
+const expected = ['Передача состояния', 'Квантовые повторители', 'Телепортация изображения', 'Квантовая томография'];
 
 async function checkHeader(current) {
   assert.deepEqual(await page.locator('.qst-experiment-nav > *').allTextContents(), expected);
@@ -95,13 +95,15 @@ try {
   assert.match(await page.locator('[data-network-progress]').textContent(), /Сеть подготовлена/);
   await page.locator('[data-action=step]').click();
   assert.match(await page.locator('[data-network-progress]').textContent(), /раунд|доставка|доставлена/);
+  await page.locator('[data-statistics-panel] summary').click();
+  await page.locator('[name=runMode]').selectOption('continuous');
   await page.locator('[data-action=primary]').click();
   await page.locator('[data-level-select]').selectOption('terrain');
   assert.equal(await page.locator('[data-action=primary]').textContent(), 'Выбрать трассу →');
   console.log('PASS shared order and active states, 320–1920px, axe, four levels, progress and switching during continuous work');
 
-  await page.locator('.qst-experiment-nav a').click(); await page.waitForSelector('[data-scenario]');
-  await page.locator('.qst-experiment-nav a').click(); await page.waitForSelector('[data-level-select]');
+  await page.locator('.qst-experiment-nav a[href="quantum-state-transfer.html"]').click(); await page.waitForSelector('[data-scenario]');
+  await page.locator('.qst-experiment-nav a[href="quantum-repeaters.html"]').click(); await page.waitForSelector('[data-level-select]');
   await page.locator('.qst-footer a[href="./"]').click(); await page.waitForSelector('[data-local-id=scene] canvas');
   assert.deepEqual(await page.locator('nav[aria-label="Эксперименты"] a').allTextContents(), expected);
   await page.locator('a[href="quantum-repeaters.html"]').click(); await page.waitForSelector('[data-level-select]');
