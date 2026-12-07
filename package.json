@@ -8,6 +8,7 @@
     "start": "node server.mjs",
     "test:browser": "node tests/repeaters-ui.browser.mjs",
     "test:navigation": "node tests/navigation.browser.mjs",
-    "test:usability": "node tests/usability.browser.mjs"
+    "test:usability": "node tests/usability.browser.mjs",
+    "test:design": "node tests/design.browser.mjs"
   }
 }

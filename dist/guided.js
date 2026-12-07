@@ -29,7 +29,7 @@ export function createGuided({ container, controller, scopeIds, openLab }) {
   player.id = "filmPlayer";
   player.className = "film-only";
   player.innerHTML =
-    '<button id="filmPlay" class="primary" aria-label="Воспроизвести анимацию">Смотреть</button><button id="filmReplay" class="quiet" aria-label="Повторить с начала">↺</button><input id="filmSeek" aria-label="Позиция воспроизведения" type="range" min="0" max="52" step="0.1" value="0"><span id="filmClock">0:00 / 0:52</span><select id="filmSpeed" aria-label="Скорость воспроизведения"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>';
+    '<button id="filmPlay" class="primary">Смотреть</button><button id="filmReplay" class="quiet" aria-label="Повторить с начала">↺</button><input id="filmSeek" aria-label="Позиция воспроизведения" type="range" min="0" max="52" step="0.1" value="0"><span id="filmClock">0:00 / 0:52</span><select id="filmSpeed" aria-label="Скорость воспроизведения"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>';
   panel.append(player);
   const navigation = document.createElement("div");
   navigation.id = "filmChapters";
@@ -126,10 +126,6 @@ export function createGuided({ container, controller, scopeIds, openLab }) {
         : time > 0
           ? "Продолжить"
           : "Смотреть";
-    $("filmPlay").setAttribute(
-      "aria-label",
-      playing ? "Приостановить анимацию" : "Воспроизвести анимацию",
-    );
     $("filmSeek").value = time;
     $("filmClock").textContent =
       `0:${Math.floor(time).toString().padStart(2, "0")} / 0:52`;

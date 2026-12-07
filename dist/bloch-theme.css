@@ -1,0 +1,130 @@
+@import './lab-tokens.css';
+
+:root {
+  background: var(--lab-page);
+  color: var(--lab-ink);
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+#teleportationExperiment {
+  max-width: var(--lab-width);
+  margin: 0 auto;
+}
+#teleportationExperiment header {
+  min-height: 68px;
+  height: auto;
+  border-color: var(--lab-border);
+}
+#teleportationExperiment main {
+  max-width: none;
+}
+#teleportationExperiment h1,
+#teleportationExperiment .brand,
+#teleportationExperiment .research h2,
+#teleportationExperiment dialog h2 {
+  font-family: inherit;
+  font-weight: 500;
+}
+#teleportationExperiment h1 {
+  font-size: clamp(30px, 4vw, 54px);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+#teleportationExperiment .brand { font-size: 18px; font-weight: 600; color: var(--lab-ink); }
+#teleportationExperiment a { color: #c9d8cc; text-underline-offset: 3px; }
+#teleportationExperiment nav button,
+#teleportationExperiment [data-local-id='cameraReset'],
+#teleportationExperiment .text-button,
+#teleportationExperiment .quiet,
+#teleportationExperiment .muted,
+#teleportationExperiment .scene-note,
+#teleportationExperiment .station,
+#teleportationExperiment .qubit-labels,
+#teleportationExperiment .qubit-labels strong,
+#teleportationExperiment label,
+#teleportationExperiment label span,
+#teleportationExperiment .formula,
+#teleportationExperiment .heading > p,
+#teleportationExperiment.guided .explanation > p { color: var(--lab-muted); }
+#teleportationExperiment nav .selected { border-color: var(--lab-action); color: var(--lab-ink); }
+#teleportationExperiment .scene-panel {
+  padding: 14px;
+  border: 1px solid var(--lab-frame);
+  border-radius: var(--lab-radius);
+  background: var(--lab-panel);
+}
+#teleportationExperiment .controls,
+#teleportationExperiment .explanation,
+#teleportationExperiment .divider,
+#teleportationExperiment .timeline,
+#teleportationExperiment .result-strip,
+#teleportationExperiment .research,
+#teleportationExperiment footer,
+#teleportationExperiment #comparison { border-color: var(--lab-border); }
+#teleportationExperiment select,
+#teleportationExperiment .presets button,
+#teleportationExperiment .outcomes button,
+#teleportationExperiment .state-choices button,
+#teleportationExperiment #predictionBox button,
+#teleportationExperiment #noisePredictionBox button {
+  background: var(--lab-toolbar);
+  border-color: #52625a;
+  color: var(--lab-ink);
+}
+#teleportationExperiment .presets button:hover,
+#teleportationExperiment .outcomes button:hover,
+#teleportationExperiment .state-choices button:hover,
+#teleportationExperiment .state-choices button.active,
+#teleportationExperiment #predictionBox button.active,
+#teleportationExperiment #noisePredictionBox button.active {
+  background: var(--lab-selection);
+  color: var(--lab-ink);
+}
+#teleportationExperiment .primary {
+  min-height: 44px;
+  background: var(--lab-action);
+  color: var(--lab-action-ink);
+  border: 1px solid var(--lab-action);
+  border-radius: 6px;
+}
+#teleportationExperiment .primary:hover:not(:disabled) { background: #eff5eb; }
+#teleportationExperiment .steps .active,
+#teleportationExperiment .steps .active b,
+#teleportationExperiment .tag,
+#teleportationExperiment .state-choices button b,
+#teleportationExperiment #operationBadge,
+#teleportationExperiment .comparison-card strong { color: #c5dfd1; }
+#teleportationExperiment .insight,
+#teleportationExperiment dialog {
+  background: var(--lab-toolbar);
+  border-color: var(--lab-frame);
+  color: var(--lab-ink);
+}
+#teleportationExperiment :focus-visible { outline-color: var(--lab-focus); }
+#teleportationExperiment input[type='range'] { background: #4d6157; }
+#teleportationExperiment .experiment-links {
+  width: auto;
+  height: auto;
+  margin: 0 5%;
+  padding: 4px 0;
+  gap: 0 16px;
+}
+#teleportationExperiment .legacy-network-link { margin: 0 5%; padding: 4px 0; font-size: 13px; }
+#teleportationExperiment [data-local-id='scene'] canvas { max-width: 100%; }
+#teleportationExperiment [data-local-id='filmChapter'],
+#teleportationExperiment [data-local-id='filmSubtitle'],
+#teleportationExperiment [data-local-id='filmClock'],
+#teleportationExperiment [data-local-id='filmDetails'],
+#teleportationExperiment [data-local-id='filmDetails'] p,
+#teleportationExperiment [data-local-id='filmChapters'] button,
+#teleportationExperiment .film-state button,
+#teleportationExperiment .film-state > span { color: var(--lab-muted); }
+#teleportationExperiment [data-local-id='filmChapters'] button.active,
+#teleportationExperiment .film-state button.active { color: var(--lab-action); }
+#teleportationExperiment [data-local-id='filmPlayer'],
+#teleportationExperiment [data-local-id='filmResult'] { border-color: var(--lab-border); }
+#teleportationExperiment [data-local-id='filmBits'] {
+  background: var(--lab-selection);
+  color: var(--lab-action);
+}
+#teleportationExperiment [data-local-id='filmSeek']::-webkit-slider-thumb { background: var(--lab-action); }
