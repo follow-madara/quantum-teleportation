@@ -14,10 +14,10 @@
   --lab-muted: #a9aaac;
   --lab-dim: #909193;
   --lab-panel: #141516;
-  --lab-guide: var(--lab-panel);
+  --lab-guide: var(--lab-page);
   --lab-scene: #101112;
   --lab-toolbar: #191a1b;
-  --lab-readout: var(--lab-panel);
+  --lab-readout: var(--lab-scene);
   --lab-raised: #1c1c1e;
   --lab-hover: #232426;
   --lab-border: #2a2b2d;
@@ -34,5 +34,9 @@
   --lab-radius: 8px;
   --lab-pill: 9999px;
   --lab-width: 1280px;
-  --lab-guide-width: 282px;
+  --lab-guide-width: 252px;
+  --lab-section-gap: clamp(24px, 4vw, 60px);
+  --lab-heading-size: clamp(2rem, 4vw, 3rem);
+  --lab-body-size: .9375rem;
+  --lab-label-size: .8125rem;
 }

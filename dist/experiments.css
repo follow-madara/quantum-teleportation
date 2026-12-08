@@ -145,3 +145,24 @@
   .tomo-bench { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 5px 12px 12px; }
   .tomo-inspector { padding: 12px 0 0; border-inline-start: 0; border-block-start: 1px solid var(--qst-line); }
 }
+
+.lab-bench .lab-titlebar { align-items: center; }
+.lab-bench .lab-titlebar h2 { font-size: .9375rem; }
+.lab-bench :is(.cv-station, .tomo-image) canvas {
+  outline: 1px solid rgb(255 255 255 / .10);
+  outline-offset: -1px;
+}
+
+.cv-bench[data-phase='waiting'] .cv-instruments > div:first-child .cv-optical-part,
+.cv-bench[data-phase='complete'] .cv-output canvas {
+  outline-color: var(--lab-accent);
+}
+
+.lab .lab-range { margin-block-start: 10px; }
+.lab .lab-range + #experiment-action { margin-block-start: 12px; }
+.lab .lab-tools .qst-primary { width: auto; }
+.tomo-inspector p { line-height: 1.55; }
+
+@media (max-width: 600px) {
+  .cv-station figcaption span, .tomo-scale { font-size: .75rem; }
+}

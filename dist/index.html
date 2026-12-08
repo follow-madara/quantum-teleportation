@@ -15,34 +15,32 @@
     <a class="qst-skip" href="#next-action">К первому действию</a>
     <div id="top"></div>
     <main>
-      <section class="intro" aria-labelledby="title">
+      <section class="intro qst-heading" aria-labelledby="title">
         <h1 id="title">Квантовая лаборатория</h1>
         <p>Пройдите пять шагов телепортации и проверьте, восстановилось ли состояние кубита у Боба.</p>
       </section>
-      <section class="bench" aria-labelledby="bench-title">
-        <header class="bench-bar">
-          <h2 id="bench-title">Телепортация кубита</h2>
-          <div class="qst-views views" id="camera" role="group" aria-label="Ракурс установки"></div>
-        </header>
-        <div class="work">
-          <section class="procedure" aria-labelledby="procedure-title">
-            <h3 id="procedure-title" class="qst-sr-only">Ход протокола</h3>
-            <ol id="sequence" aria-label="Пять шагов протокола"></ol>
-            <div class="prompt">
-              <p id="step-detail" aria-live="polite"></p>
-              <button class="qst-primary" id="next-action" type="button" aria-describedby="step-detail"><span id="action-label"></span><i class="arrow" aria-hidden="true"></i></button>
-              <button class="reset" id="start-over" type="button" hidden>Начать заново</button>
-            </div>
-          </section>
-          <div class="stage">
-            <div class="qst-scene" id="scene"></div>
-            <dl class="metrics" aria-live="polite">
-              <div><dt>Исход Алисы</dt><dd id="outcome">—</dd></div>
-              <div><dt>Сообщение у Боба</dt><dd id="message">Ожидание</dd></div>
-              <div><dt>Шанс регистрации</dt><dd id="registration">—</dd></div>
-              <div><dt>Точность</dt><dd id="fidelity">—</dd></div>
-            </dl>
+      <section class="qst-layout" aria-labelledby="bench-title">
+        <section class="procedure qst-guide" aria-labelledby="procedure-title">
+          <h2 id="procedure-title">Ход протокола</h2>
+          <ol id="sequence" aria-label="Пять шагов протокола"></ol>
+          <div class="prompt">
+            <p id="step-detail" aria-live="polite"></p>
+            <button class="qst-primary" id="next-action" type="button" aria-describedby="step-detail"><span id="action-label"></span><i class="arrow" aria-hidden="true"></i></button>
+            <button class="reset" id="start-over" type="button" hidden>Начать заново</button>
           </div>
+        </section>
+        <div class="qst-workbench stage">
+          <header class="qst-scene-toolbar bench-bar">
+            <h2 id="bench-title">Телепортация кубита</h2>
+            <div class="qst-views views" id="camera" role="group" aria-label="Ракурс установки"></div>
+          </header>
+          <div class="qst-scene" id="scene"></div>
+          <dl class="qst-metrics metrics" aria-label="Результаты протокола" aria-live="polite">
+            <div><dt>Исход Алисы</dt><dd id="outcome">—</dd></div>
+            <div><dt>Сообщение у Боба</dt><dd id="message">Ожидание</dd></div>
+            <div><dt>Шанс регистрации</dt><dd id="registration">—</dd></div>
+            <div><dt>Точность</dt><dd id="fidelity">—</dd></div>
+          </dl>
         </div>
       </section>
       <section class="directory" id="experiments" aria-labelledby="directory-title">

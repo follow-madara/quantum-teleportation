@@ -45,7 +45,11 @@ export function createExperiment({
     const { step, outcome, mode, result, settings: s } = controller.getState();
     container
       .querySelectorAll("[data-mode]")
-      .forEach((b) => b.classList.toggle("selected", b.dataset.mode === mode));
+      .forEach((button) => {
+        const selected = button.dataset.mode === mode;
+        button.classList.toggle("selected", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      });
     $("sweep").value = controller.getState().sweep;
     $("research").hidden = mode !== "research";
     $("pageTitle").textContent =

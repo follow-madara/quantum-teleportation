@@ -43,7 +43,7 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
     <section class="qst-workbench" aria-label="Ландшафт и состояние сети">
       <div class="qst-scene-toolbar"><span>Изометрическая карта / <span data-map-length></span></span><div class="qst-views" role="group" aria-label="Ракурс камеры">${REPEATER_VIEWS.map(item => `<button type="button" data-view="${item.id}" aria-pressed="${item.id === 'overview'}">${item.label}</button>`).join('')}</div></div>
       <div class="qst-scene" data-scene></div>
-      <div class="rpt-legend"><span><i></i>standard</span><span><i class="double"></i>lowLoss</span><span><i class="dashed"></i>Обычное сообщение</span><span>Нижнее кольцо: очистка</span></div>
+      <div class="rpt-legend"><span><i></i>Обычный кабель</span><span><i class="double"></i>Кабель с малыми потерями</span><span><i class="dashed"></i>Обычное сообщение</span><span>Нижнее кольцо: очистка</span></div>
       <div class="qst-scene-caption"><span data-map-note>Выберите трассу между городами</span><span>Площадку или ребро можно выбрать нажатием</span></div>
       <div class="qst-metrics" aria-label="Результаты сети">
         <div><span>Средняя точность</span><strong data-metric="meanFidelity">—</strong></div>
@@ -194,6 +194,7 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
     all('[data-metric]').forEach(node => { node.textContent = node.dataset.metric === 'meanFidelity' ? percent(m?.meanFidelity) : number(m?.[node.dataset.metric] ?? (['meanLatencySeconds'].includes(node.dataset.metric) ? null : 0)); });
     text('[data-map-length]', network ? `${number(network.lengthKm)} км` : 'Трасса не выбрана');
     text('[data-map-note]', snapshot.simulation?.lastPair ? `Последняя доставленная пара: F ${percent(snapshot.simulation.lastPair.fidelity)}${snapshot.simulation.lastPair.entangled ? ' · F > 0,5' : ' · свидетель не пройден'}` : network ? 'Выберите площадку для настройки повторителя' : `Продолжите путь из ${siteTitle(level, draft.at(-1))}`);
+    $('[data-metric="pairsDelivered"]').parentElement.dataset.emphasis = String(running || finished);
     text('[data-goal-state]', passed ? 'Цель уровня выполнена' : !network ? 'Сначала выберите трассу' : m.pairsDelivered < level.targets.minimumPairs ? `Получено ${m.pairsDelivered} пар. Для оценки нужно минимум ${level.targets.minimumPairs}.` : `Выборка готова: ${m.pairsDelivered} пар (минимум ${level.targets.minimumPairs}).`);
     $('[data-goal-state]').classList.toggle('rpt-success', passed);
     if (!running || performance.now() - lastAnnouncement > 1500 || passed) {

@@ -38,7 +38,7 @@ export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
     leader.className = 'qst-3d-leader';
     node.textContent = text;
     host.append(leader, node);
-    const value = {key, node, leader, anchor: new T.Vector3(x, y, z), priority, visible: true};
+    const value = {key, node, leader, anchor: new T.Vector3(x, y, z), priority, visible: true, active: false};
     labels.push(value);
     return value;
   }
@@ -124,18 +124,19 @@ export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
     for (const label of orderedLabels) {
       reusablePoint.copy(label.anchor).project(camera);
       const x = (reusablePoint.x + 1) * width / 2, y = (1 - reusablePoint.y) * height / 2;
-      const important = label.priority === 0 || viewId === label.key;
+      const important = label.priority === 0 || label.active || viewId === label.key;
       const allowed = label.visible && (width >= 600 || important) && x > 10 && x < width - 10 && y > 25 && y < height - 30;
       label.node.hidden = label.leader.hidden = !allowed;
       if (!allowed) continue;
-      const labelWidth = Math.min(150, label.node.textContent.length * 7 + 22);
+      const labelWidth = label.node.offsetWidth;
+      const labelHeight = label.node.offsetHeight;
       const left = Math.max(12, Math.min(width - labelWidth - 12, x - labelWidth / 2));
       let top = y - 44;
       const overlaps = candidate => occupied.some(rect => candidate.left < rect.right + 8 && candidate.right > rect.left - 8 && candidate.top < rect.bottom + 8 && candidate.bottom > rect.top - 8);
-      let rect = {left, right: left + labelWidth, top, bottom: top + 25};
+      let rect = {left, right: left + labelWidth, top, bottom: top + labelHeight};
       for (let attempt = 0; attempt < 8 && (overlaps(rect) || top < 12); attempt++) {
         top = attempt < 4 ? y - 44 - (attempt + 1) * 34 : y + (attempt - 3) * 34;
-        rect = {left, right: left + labelWidth, top, bottom: top + 25};
+        rect = {left, right: left + labelWidth, top, bottom: top + labelHeight};
       }
       if (top < 12 || top > height - 60 || overlaps(rect)) {
         label.node.hidden = label.leader.hidden = true;
@@ -144,7 +145,7 @@ export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
       occupied.push(rect);
       label.node.style.left = `${left}px`;
       label.node.style.top = `${top}px`;
-      const endX = left + labelWidth / 2, endY = top + 25;
+      const endX = left + labelWidth / 2, endY = top < y ? top + labelHeight : top;
       label.leader.style.left = `${x}px`;
       label.leader.style.top = `${y}px`;
       label.leader.style.width = `${Math.hypot(endX - x, endY - y)}px`;
@@ -225,6 +226,13 @@ export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
       modules.alice.dots[1].visible = quantum;
       modules.alice.label.node.textContent = `Алиса · A${quantum ? '₁ A₂' : ''}`;
       modules.bell.label.node.textContent = quantum ? 'Измерение Белла' : `Измерение ${next.config.basis}`;
+      const active = !trial || trial.phase === 'prepared' ? 'alice'
+        : trial.phase === 'measured' ? 'bell' : 'bob';
+      for (const label of labels) {
+        label.active = label.key === active;
+        label.node.dataset.active = String(label.active);
+        label.leader.dataset.active = String(label.active);
+      }
       legend.firstElementChild.hidden = !quantum;
       for (const [key, equipment] of [['source', 'source'], ['bell', 'bellMeasurement'], ['x', 'correctionX'], ['z', 'correctionZ']]) {
         const enabled = !quantum && key === 'bell' || next.config.equipment[equipment];
@@ -233,9 +241,10 @@ export function createStateTransferScene(host, {onToggle = () => {}} = {}) {
         modules[key].material.color.setHex(enabled ? scenePalette.body : scenePalette.bodyDisabled);
       }
       modules.alice.aperture.material.emissiveIntensity = measured ? .15 : .8;
-      modules.bob.aperture.material.emissiveIntensity = result ? .9 : .1;
+      modules.bob.aperture.material.emissiveIntensity = active === 'bob' ? .9 : .1;
       modules.alice.lamp.material.color.setHex(measured ? scenePalette.signal : scenePalette.idle);
       modules.bob.lamp.material.color.setHex(trial?.success === false ? scenePalette.interruption : result ? scenePalette.signal : scenePalette.idle);
+      if (active === 'bell') modules.bell.aperture.material.emissiveIntensity = 1;
       for (const [key, bit] of [['x', 1], ['z', 2]]) if (result?.correction & bit) modules[key].lamp.material.color.setHex(scenePalette.signal);
       classical.line.material.color.setHex(next.config.equipment.classicalChannel ? scenePalette.classical : scenePalette.classicalDisabled);
       pairAB.line.visible = quantum && !measured && next.config.equipment.source && (swapping ? next.config.qualityAB : next.config.quality) > 0;

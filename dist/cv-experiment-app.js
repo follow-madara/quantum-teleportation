@@ -38,7 +38,7 @@ const $ = mountExperiment({
         </div>
         <div class="cv-message"><span>Классический сигнал</span></div>
       </div>
-      <figure class="cv-station">
+      <figure class="cv-station cv-output">
         <figcaption><strong>Боб</strong><span id="bob-caption">Ожидание</span></figcaption>
         <div class="lab-canvas-frame">
           <canvas id="bob" width="600" height="600" role="img" aria-label="Холст Боба"></canvas>
@@ -81,6 +81,9 @@ function render() {
   skip.href = $('experiment-action').disabled ? '#sample' : '#experiment-action';
   $('clear').disabled = pointer !== null || strokes.length === 0;
   $('sample').disabled = pointer !== null;
+  $('sample').classList.toggle('qst-primary', strokes.length === 0);
+  $('experiment-action').classList.toggle('qst-primary', strokes.length > 0);
+  $('fidelity').parentElement.dataset.emphasis = String(complete);
   const dbLabel = `${decimal(+$('db').value)} дБ`;
   const noiseLabel = decimal(+$('noise').value);
   $('db-value').value = dbLabel;

@@ -1,39 +1,30 @@
 .qst-home h1, .qst-home h2, .qst-home h3, .qst-home p { margin: 0; }
-.intro { padding-block: 48px 32px; }
-.qst-home .intro p { color: var(--lab-muted); max-width: 56ch; font-size: 16px; line-height: 1.6; margin-top: 12px; }
-.bench { background: var(--lab-panel); border: 1px solid var(--lab-frame); border-radius: var(--lab-radius); overflow: clip; }
-.bench-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 9px 18px; background: var(--lab-toolbar); border-bottom: 1px solid var(--lab-border); }
-.bench-bar h2 { font-size: 15px; font-weight: 590; letter-spacing: -.015em; }
-.qst-home .views button { min-height: 34px; padding: 5px 11px; }
-.qst-home .views button:hover:not([aria-pressed="true"]) { color: var(--lab-ink); background: var(--lab-raised); }
-.work { display: grid; grid-template-columns: var(--lab-guide-width) minmax(0, 1fr); }
-.procedure { min-width: 0; padding: 20px; border-right: 1px solid var(--lab-border); background: var(--lab-guide); }
+.qst-home .intro p { color: var(--lab-muted); max-width: 58ch; font-size: var(--lab-body-size); margin-block-start: 12px; }
+.qst-home .bench-bar h2 { font-size: .9375rem; font-weight: 560; }
+.qst-home .procedure h2 { font-size: 1rem; margin-block-end: 10px; }
 .procedure ol { position: relative; padding: 0; margin: 0 0 20px; display: grid; list-style: none; }
 .procedure ol::before { content: ""; position: absolute; z-index: 0; width: 1px; top: 18px; bottom: 18px; left: 12px; background: var(--lab-border); }
 .procedure li { display: flex; position: relative; align-items: center; min-height: 36px; gap: 12px; color: var(--lab-muted); font-size: 13px; }
-.marker { flex: 0 0 25px; display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid var(--lab-frame); border-radius: 50%; color: var(--lab-muted); background: var(--lab-panel); font: 11px/1 ui-monospace, "Liberation Mono", monospace; }
+.marker { flex: 0 0 25px; display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid var(--lab-frame); border-radius: 50%; color: var(--lab-muted); background: var(--lab-page); font-size: .75rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .procedure li[aria-current="step"] { color: var(--lab-ink); font-weight: 590; }
 .procedure li[aria-current="step"] .marker { color: var(--lab-page); border-color: var(--lab-ink); background: var(--lab-ink); }
 .procedure li[data-completed="true"] .marker { color: var(--lab-positive); background: var(--lab-selection); border-color: var(--lab-selection-border); font-size: 0; }
 .procedure li[data-completed="true"] .marker::after { content: ""; width: 8px; height: 4px; border: solid currentColor; border-width: 0 0 1px 1px; transform: translateY(-1px) rotate(-45deg); }
 .prompt { border-top: 1px solid var(--lab-border); padding-top: 14px; }
-.qst-home .prompt p { min-height: 4.5em; color: var(--lab-muted); font-size: 13px; line-height: 1.55; margin-bottom: 12px; }
+.qst-home .prompt p { min-height: 3.5em; color: var(--lab-muted); font-size: 13px; line-height: 1.55; margin-bottom: 12px; }
 .qst-home .reset { color: var(--lab-muted); background: none; border: 0; padding: 4px 0; min-height: 42px; text-decoration: underline; text-underline-offset: 3px; }
-.stage { min-width: 0; background: var(--lab-scene); display: flex; flex-direction: column; }
-.stage .qst-scene { height: clamp(315px, 29vw, 395px); flex: 1 0 auto; }
-.metrics { display: grid; grid-template-columns: .75fr 1.26fr 1.18fr .78fr; margin: 0; border-top: 1px solid var(--lab-border); background: var(--lab-readout); }
-.metrics > div { min-width: 0; padding: 12px 15px 16px; border-right: 1px solid var(--lab-border); }
-.metrics > div:last-child { border-right: 0; }
-.metrics dt { font-size: 11px; color: var(--lab-muted); line-height: 1.4; }
-.metrics dd { color: var(--lab-ink); margin: 4px 0 0; font-size: clamp(16px, 1.7vw, 23px); line-height: 1.2; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
-.directory { display: grid; grid-template-columns: var(--lab-guide-width) minmax(0,1fr); gap: 24px; padding: 43px 0 31px; }
+.stage .qst-scene { height: clamp(305px, 30vw, 410px); }
+.metrics { border-block-start: 1px solid var(--lab-border); }
+.directory { display: grid; grid-template-columns: var(--lab-guide-width) minmax(0, 1fr); gap: var(--lab-section-gap); padding-block: 43px 31px; }
 .qst-home .directory-heading h2 { font-size: 24px; letter-spacing: -.012em; font-weight: 510; margin-bottom: 6px; }
 .qst-home .directory-heading p { max-width: 27ch; color: var(--lab-muted); font-size: 14px; line-height: 1.55; }
 .directory ul { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--qst-line); }
 .directory li { border-bottom: 1px solid var(--qst-line); }
-.directory a { display: grid; grid-template-columns: minmax(210px, .85fr) minmax(0,1.1fr) 15px; align-items: center; gap: 16px; padding: 11px 12px; min-height: 54px; text-decoration: none; }
-.directory a:hover { background: var(--lab-raised); text-decoration: none; }
-.directory a:hover .arrow { color: var(--lab-accent); }
+.directory a { display: grid; grid-template-columns: minmax(135px, .85fr) minmax(0,1.1fr) 15px; align-items: center; gap: 16px; padding: 11px 12px; min-height: 54px; text-decoration: none; }
+@media (hover: hover) {
+  .directory a:hover { background: var(--lab-panel); text-decoration: none; }
+  .directory a:hover strong { text-decoration: underline; }
+}
 .directory strong { font-size: 14px; font-weight: 500; }
 .directory em { font-size: 13px; font-style: normal; color: var(--lab-muted); }
 .arrow { position: relative; display: inline-block; width: 13px; height: 12px; flex: 0 0 13px; }
@@ -45,17 +36,11 @@
 .qst-home .footer p { margin-top: 12px; }
 .footer a:hover { color: var(--lab-ink); }
 @media (max-width: 1050px) {
-  .work, .directory { grid-template-columns: 245px minmax(0, 1fr); }
-  .procedure { padding-inline: 17px; }
-  .metrics > div { padding-inline: 11px; }
+  .directory { grid-template-columns: 224px minmax(0, 1fr); }
 }
 @media (max-width: 800px) {
-  .qst-home .qst-header { gap: 10px; }
-  .qst-home .qst-experiment-nav { grid-template-columns: repeat(auto-fit,minmax(125px,1fr)); }
-  .intro { padding-block: 24px; }
-  .qst-home .intro p { font-size: 15px; margin-top: 13px; }
-  .work, .directory { grid-template-columns: minmax(0,1fr); }
-  .procedure { padding: 14px 17px; border-right: 0; border-bottom: 1px solid var(--lab-border); }
+  .directory { grid-template-columns: minmax(0, 1fr); }
+  .procedure { padding-inline-start: 0; border-inline-start: 0; }
   .procedure ol { grid-template-columns: repeat(5, minmax(min-content, 1fr)); gap: 4px; margin-bottom: 12px; }
   .procedure ol::before { top: 12px; left: 10%; right: 10%; width: auto; bottom: auto; height: 1px; }
   .procedure li { flex-direction: column; gap: 5px; align-items: center; text-align: center; line-height: 1.25; min-height: 0; font-size: 10px; }
@@ -70,12 +55,7 @@
   .bench-bar h2 { font-size: 14px; }
   .qst-home .views { flex: 1 0 100%; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
   .qst-home .views button { min-height: 44px; padding-inline: 4px; }
-  .procedure { padding-inline: 10px; }
   .stage .qst-scene { height: 240px; }
-  .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .metrics > div { padding: 10px; }
-  .metrics > div:nth-child(2) { border-right: 0; }
-  .metrics > div:nth-child(-n+2) { border-bottom: 1px solid var(--lab-border); }
   .directory a { grid-template-columns: minmax(0,1fr) 14px; gap: 1px 8px; padding-inline: 5px; }
   .directory em { grid-row: 2; font-size: 12px; }
   .directory .arrow { grid-column: 2; grid-row: 1 / 3; }

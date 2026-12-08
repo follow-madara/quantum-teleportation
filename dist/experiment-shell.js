@@ -13,8 +13,8 @@ export const experimentPages = [
 ];
 
 export function experimentHeader(current) {
-  return `<header class="qst-header">
-    <a href="./" class="qst-brand"><span aria-hidden="true">Q</span>Quantum State Transfer</a>
+  return `<header class="qst-header lab-header">
+    <a href="./" class="qst-brand"><span class="lab-mark" aria-hidden="true">Q</span>Quantum State Transfer</a>
     <nav class="qst-experiment-nav" aria-label="Эксперименты">
       ${experimentPages.map(([href, label]) => href === current
         ? `<span aria-current="page">${label}</span>`
@@ -32,7 +32,7 @@ export function mountExperiment({current, content, guide, bench}) {
     <main>
       <div class="qst-heading"><h1>${content.title}</h1><p>${content.intro}</p></div>
       <div class="qst-layout">
-        <section class="qst-guide">${guide}</section>
+        <section class="qst-guide" aria-label="Ход опыта">${guide}</section>
         <section class="qst-workbench lab-bench" aria-label="Лабораторная установка">${bench}</section>
       </div>
       <div class="qst-explore">

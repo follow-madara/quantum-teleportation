@@ -1,5 +1,46 @@
 # Обновлённый интерфейс лаборатории
 
+## Единый дизайн лаборатории
+
+Сравнение с `test/changelog-monochrome` на коммите `ce6f4e7`. Референс
+[Linear Changelog](https://linear.app/changelog) изучен по настольным и
+мобильным снимкам пользователя. На широком экране действие идёт слева от
+установки, на телефоне оно предшествует ей. Тонкая линия под текущим
+пунктом меню и светлый край актуального результата показывают, где
+пользователь находится и куда смотреть после шага.
+
+| Экран и маршрут | Состояние | Десктоп, 1440 × 1120 | Телефон, 390 × 844 |
+| --- | --- | --- | --- |
+| Главная · `/` | Проверка состояния Боба | [До](lab-redesign/home-before-desktop-result.png) · [После](lab-redesign/home-after-desktop-result.png) | [До](lab-redesign/home-before-mobile-result.png) · [После](lab-redesign/home-after-mobile-result.png) |
+| Передача состояния · `/quantum-state-transfer.html?stage=4` | Завершён перенос запутанности | [До](lab-redesign/transfer-before-desktop-result.png) · [После](lab-redesign/transfer-after-desktop-result.png) | [До](lab-redesign/transfer-before-mobile-result.png) · [После](lab-redesign/transfer-after-mobile-result.png) |
+| Повторители · `/quantum-repeaters.html?level=terrain` | Горный уровень после доставки 30 пар | [До](lab-redesign/repeaters-before-desktop-result.png) · [После](lab-redesign/repeaters-after-desktop-result.png) | [До](lab-redesign/repeaters-before-mobile-result.png) · [После](lab-redesign/repeaters-after-mobile-result.png) |
+| Телепортация изображения · `/cv-teleportation.html` | Контуры после доставки сообщения | [До](lab-redesign/image-before-desktop-result.png) · [После](lab-redesign/image-after-desktop-result.png) | [До](lab-redesign/image-before-mobile-result.png) · [После](lab-redesign/image-after-mobile-result.png) |
+| Томография · `/tomography.html` | Карта после 128 измерений на пиксель | [До](lab-redesign/tomography-before-desktop-result.png) · [После](lab-redesign/tomography-after-desktop-result.png) | [До](lab-redesign/tomography-before-mobile-result.png) · [После](lab-redesign/tomography-after-mobile-result.png) |
+| Симулятор Блоха · `/bloch-simulator.html` | Конец демонстрации, сравнение состояний | [До](lab-redesign/bloch-before-desktop-result.png) · [После](lab-redesign/bloch-after-desktop-result.png) | [До](lab-redesign/bloch-before-mobile-result.png) · [После](lab-redesign/bloch-after-mobile-result.png) |
+| Режим SVG · `/teleportation.html` | Импорт контура, результат Боба и график | [До](lab-redesign/legacy-cv-before-desktop-result.png) · [После](lab-redesign/legacy-cv-after-desktop-result.png) | [До](lab-redesign/legacy-cv-before-mobile-result.png) · [После](lab-redesign/legacy-cv-after-mobile-result.png) |
+| Стенд квантовой сети · `/network.html` | Томография после увеличения числа копий | [До](lab-redesign/network-before-desktop-result.png) · [После](lab-redesign/network-after-desktop-result.png) | [До](lab-redesign/network-before-mobile-result.png) · [После](lab-redesign/network-after-mobile-result.png) |
+
+| Начальное состояние | Десктоп, 1440 × 1120 | Телефон, 390 × 844 |
+| --- | --- | --- |
+| Главная | [До](lab-redesign/home-before-desktop-start.png) · [После](lab-redesign/home-after-desktop-start.png) | [До](lab-redesign/home-before-mobile-start.png) · [После](lab-redesign/home-after-mobile-start.png) |
+| Передача состояния | [До](lab-redesign/transfer-before-desktop-start.png) · [После](lab-redesign/transfer-after-desktop-start.png) | [До](lab-redesign/transfer-before-mobile-start.png) · [После](lab-redesign/transfer-after-mobile-start.png) |
+| Повторители | [До](lab-redesign/repeaters-before-desktop-start.png) · [После](lab-redesign/repeaters-after-desktop-start.png) | [До](lab-redesign/repeaters-before-mobile-start.png) · [После](lab-redesign/repeaters-after-mobile-start.png) |
+| Телепортация изображения | [До](lab-redesign/image-before-desktop-start.png) · [После](lab-redesign/image-after-desktop-start.png) | [До](lab-redesign/image-before-mobile-start.png) · [После](lab-redesign/image-after-mobile-start.png) |
+| Томография | [До](lab-redesign/tomography-before-desktop-start.png) · [После](lab-redesign/tomography-after-desktop-start.png) | [До](lab-redesign/tomography-before-mobile-start.png) · [После](lab-redesign/tomography-after-mobile-start.png) |
+| Симулятор Блоха | [До](lab-redesign/bloch-before-desktop-start.png) · [После](lab-redesign/bloch-after-desktop-start.png) | [До](lab-redesign/bloch-before-mobile-start.png) · [После](lab-redesign/bloch-after-mobile-start.png) |
+| Стенд квантовой сети | [До](lab-redesign/network-before-desktop-start.png) · [После](lab-redesign/network-after-desktop-start.png) | [До](lab-redesign/network-before-mobile-start.png) · [После](lab-redesign/network-after-mobile-start.png) |
+
+На главной сравнили три компоновки показателей после прохождения протокола.
+При ширине 1440 px строка занимает 78 px по высоте, сетка 2 × 2 — 156 px,
+вертикальный список — 219 px. Оставили строку на широких экранах и сетку
+2 × 2 на телефоне, где длинные подписи делят ширину пополам.
+
+Снимки сделаны в Chromium с работающими моделями. В случайных опытах
+числа и ветви на снимках могут различаться между запусками. Штатные
+проверки прошли, включая 76 тестов из `npm test` и четыре браузерных набора.
+Режимы Блоха и SVG и семь сценариев сетевого стенда дополнительно
+проверены на ширинах 1440, 390 и 320 px.
+
 ## Проверка Unslop Anything
 
 На узком экране подписи пяти шагов помещаются в два ряда. В эксперименте

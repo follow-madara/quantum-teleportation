@@ -246,6 +246,8 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
     text('[data-success-probability]', percent(result?.successProbability ?? successProbability));
     text('[data-outcome]', trial?.outcome == null ? '—' : trial.outcome.toString(2).padStart(quantum ? 2 : 1, '0'));
     text('[data-message]', trial?.messageReceived ? 'Доставлено' : phase ? 'Не доставлено' : 'Ожидание');
+    const observed = phase === 'verified' ? 'fidelity' : phase === 'transmitted' ? 'message' : phase === 'measured' ? 'outcome' : null;
+    for (const name of ['fidelity', 'message', 'outcome']) $(`[data-${name}]`).parentElement.dataset.emphasis = String(name === observed);
     text('[data-scene-caption]', phase ? phaseTitles[currentIndex] : quantum ? 'Подготовьте запутанный ресурс' : 'Измерьте один экземпляр неизвестного состояния');
     text('[data-diagnostic]', result?.success ? `Длительность ${result.duration} усл. ед. Fidelity фактической ветви для разбора симулятором ${percent(result.conditionalFidelity)}. При недоступном сообщении эта ветвь неизвестна получателю.` : 'При потерях состояние и его fidelity не определены.');
     for (const [index, action] of actions.entries()) {

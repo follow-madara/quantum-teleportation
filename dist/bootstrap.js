@@ -1,4 +1,7 @@
 import {createExperiment} from './app.js';
+import {experimentHeader} from './experiment-shell.js';
+
+document.getElementById('lab-header').innerHTML = experimentHeader();
 
 const host = document.getElementById('teleportationExperiment');
 let experiment;

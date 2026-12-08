@@ -128,6 +128,9 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
       const hit = new T.Mesh(new T.BoxGeometry(1.1, 1.8, 1.1), new T.MeshBasicMaterial({transparent: true, opacity: 0, depthWrite: false}));
       hit.position.y = .7; hit.userData.selection = {kind: 'site', id: item.id}; group.add(hit); interactive.push(hit);
       group.add(ring(item.kind === 'city' ? .86 : .59, .05, scenePalette.outline, .4));
+      const selectionRing = ring(item.kind === 'city' ? .96 : .68, .09, scenePalette.signal);
+      selectionRing.visible = false;
+      group.add(selectionRing);
       const lower = new T.Mesh(cylinder(item.kind === 'city' ? .86 : .58,
         item.kind === 'city' ? .88 : .6, .1, 6), graphite(scenePalette.platform));
       lower.position.y = -.12;
@@ -152,7 +155,7 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
       }
       const purifier = new T.Mesh(new T.TorusGeometry(.38, .025, 6, 32), new T.MeshBasicMaterial({color: scenePalette.success}));
       purifier.rotation.x = Math.PI / 2; purifier.position.y = .34; purifier.visible = false; group.add(purifier);
-      nodes.set(item.id, {group, point, body, cells, purifier, equipment: null, equipmentType: null, item});
+      nodes.set(item.id, {group, point, body, cells, purifier, selectionRing, equipment: null, equipmentType: null, item});
       label(item.id, siteTitle(next.level, item.id), point.clone().add(new T.Vector3(0, item.kind === 'city' ? 1.4 : 1.2, 0)), item.kind === 'city');
     }
     for (const edge of next.level.edges) {
@@ -221,22 +224,27 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
   }
   function positionLabels() {
     const occupied = [];
-    for (const value of [...labels].sort((a, b) => Number(b.important) - Number(a.important))) {
+    const selectedId = presentation.selection?.kind === 'site' ? presentation.selection.id : null;
+    const priority = label => label.id === selectedId ? 2 : Number(label.important);
+    for (const value of [...labels].sort((a, b) => priority(b) - priority(a))) {
+      const selected = value.id === selectedId;
+      value.node.dataset.active = String(selected);
+      value.leader.dataset.active = String(selected);
       const projected = value.point.clone().project(camera);
       const x = (projected.x + 1) * width / 2, y = (1 - projected.y) * height / 2;
       value.node.hidden = value.leader.hidden = true;
       if (projected.z < -1 || projected.z > 1 || x < 5 || x > width - 5
-        || width < 550 && !value.important && value.id !== presentation.selection?.id) continue;
+        || width < 550 && !value.important && !selected) continue;
       value.node.hidden = false;
-      const w = value.node.offsetWidth || 85;
+      const w = value.node.offsetWidth, h = value.node.offsetHeight;
       value.node.hidden = true;
       const left = Math.max(8, Math.min(width - w - 8, x - w / 2));
       for (const offset of [-27, -58, 12, 43]) {
-        const top = y + offset, rect = {left, right: left + w, top, bottom: top + 25};
+        const top = y + offset, rect = {left, right: left + w, top, bottom: top + h};
         if (top < 8 || top > height - 30 || occupied.some(r => rect.left < r.right + 6 && rect.right > r.left - 6 && rect.top < r.bottom + 5 && rect.bottom > r.top - 5)) continue;
         occupied.push(rect); value.node.hidden = value.leader.hidden = false;
         value.node.style.left = `${left}px`; value.node.style.top = `${top}px`;
-        const dx = left + w / 2 - x, dy = top + (offset < 0 ? 25 : 0) - y;
+        const dx = left + w / 2 - x, dy = top + (offset < 0 ? h : 0) - y;
         value.leader.style.cssText = `left:${x}px;top:${y}px;width:${Math.hypot(dx, dy)}px;transform:rotate(${Math.atan2(dy, dx)}rad)`;
         break;
       }
@@ -259,7 +267,9 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
     let animating = progress < 1;
     for (const [id, node] of nodes) {
       const pulse = pulses.get(`site:${id}`), glowing = pulse && time < pulse.until;
-      node.body.material.color.setHex(glowing ? pulse.color : presentation.selection?.id === id && presentation.selection.kind === 'site' ? scenePalette.idle : scenePalette.body);
+      const selected = presentation.selection?.kind === 'site' && presentation.selection.id === id;
+      node.selectionRing.visible = selected;
+      node.body.material.color.setHex(glowing ? pulse.color : selected ? scenePalette.idle : scenePalette.body);
       if (glowing) animating = true;
     }
     for (const [id, edge] of edges) {
