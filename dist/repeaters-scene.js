@@ -88,7 +88,7 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
       const band = new T.Mesh(new T.TorusGeometry(.33, .015, 6, 32), new T.MeshBasicMaterial({color: scenePalette.ring}));
       band.rotation.x = Math.PI / 2; band.position.y = advanced ? 1.13 : .8; group.add(band);
       if (advanced) {
-        const top = edged(new T.CylinderGeometry(.12, .2, .2, 6), 0x565968);
+        const top = edged(new T.CylinderGeometry(.12, .2, .2, 6), 0x56595b);
         top.position.y = 1.2; group.add(top);
       }
     }
@@ -135,7 +135,7 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
       const cells = [];
       if (item.kind === 'city') {
         for (const [x, z, h] of [[-.3, -.12, .65], [.12, -.22, 1.05], [.3, .13, .55], [-.18, .25, .4]]) {
-          const building = edged(new T.BoxGeometry(.24, h, .26), 0x3a3d49);
+          const building = edged(new T.BoxGeometry(.24, h, .26), 0x3a3d3f);
           building.position.set(x, h / 2 + .15, z); group.add(building);
           const roof = new T.Mesh(new T.BoxGeometry(.27, .025, .29), graphite(scenePalette.bodyDisabled));
           roof.position.set(x, h + .17, z);
@@ -147,7 +147,7 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
         }
       }
       for (let i = 0; i < 4; i++) {
-        const cell = edged(new T.BoxGeometry(.14, .09, .16), 0x373949);
+        const cell = edged(new T.BoxGeometry(.14, .09, .16), scenePalette.body);
         cell.position.set((i - 1.5) * .19, .2, .37); group.add(cell); cells.push(cell);
       }
       const purifier = new T.Mesh(new T.TorusGeometry(.38, .025, 6, 32), new T.MeshBasicMaterial({color: scenePalette.success}));
@@ -178,7 +178,7 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
             root.add(terrace);
           }
           const mountain = new T.Mesh(new T.ConeGeometry(radius, tall, 7),
-            new T.MeshStandardMaterial({color: 0x343641, roughness: .9, metalness: .1, flatShading: true}));
+            new T.MeshStandardMaterial({color: 0x343638, roughness: .9, metalness: .1, flatShading: true}));
           mountain.position.copy(center).setY(tall / 2 + .17);
           mountain.rotation.y = i * .8;
           root.add(mountain);
@@ -202,14 +202,14 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
       const riverX = nodes.get(riverEdge.from).point.x + .8;
       const points = Array.from({length: 25}, (_, i) => new T.Vector3(riverX + Math.sin(i * .35) * .25, -.07, -mapDepth / 2 + i / 24 * mapDepth));
       const riverCurve = new T.CatmullRomCurve3(points);
-      const bank = new T.Mesh(new T.TubeGeometry(riverCurve, 64, .32, 8, false), graphite(0x191b26));
+      const bank = new T.Mesh(new T.TubeGeometry(riverCurve, 64, .32, 8, false), graphite(0x191b1d));
       root.add(bank);
       const river = new T.Mesh(new T.TubeGeometry(riverCurve, 64, .23, 8, false),
-        new T.MeshStandardMaterial({color: 0x414d7a, roughness: .22, metalness: .55, transparent: true, opacity: .74}));
+        new T.MeshStandardMaterial({color: 0x41494b, roughness: .22, metalness: .55, transparent: true, opacity: .74}));
       river.scale.y = .23;
       river.position.y = -.015;
       root.add(river);
-      root.add(line(points.map(p => p.clone().add(new T.Vector3(.2, .03, 0))), 0x8394bf));
+      root.add(line(points.map(p => p.clone().add(new T.Vector3(.2, .03, 0))), 0x838d90));
       label('river', 'Река', new T.Vector3(riverX, .2, -mapDepth / 2 + .3));
     }
     const a = nodes.get(next.level.endpoints[0]).point.clone(), b = nodes.get(next.level.endpoints[1]).point.clone();
@@ -259,7 +259,7 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
     let animating = progress < 1;
     for (const [id, node] of nodes) {
       const pulse = pulses.get(`site:${id}`), glowing = pulse && time < pulse.until;
-      node.body.material.color.setHex(glowing ? pulse.color : presentation.selection?.id === id && presentation.selection.kind === 'site' ? 0x565c84 : scenePalette.body);
+      node.body.material.color.setHex(glowing ? pulse.color : presentation.selection?.id === id && presentation.selection.kind === 'site' ? scenePalette.idle : scenePalette.body);
       if (glowing) animating = true;
     }
     for (const [id, edge] of edges) {
@@ -310,7 +310,7 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
         const cells = memoryCells(next, id);
         node.cells.forEach((cell, i) => {
           cell.visible = i < cells.length;
-          cell.material.color.setHex(0x373949);
+          cell.material.color.setHex(scenePalette.body);
           if (cells[i]?.filled) cell.material.color.lerp(new T.Color(scenePalette.success), cells[i].visibility);
           cell.scale.y = cells[i]?.filled ? 1.8 : 1;
         });

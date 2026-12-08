@@ -71,7 +71,7 @@ export function createGuided({ container, controller, scopeIds, openLab }) {
       y = h / 2,
       r = 40;
     c.clearRect(0, 0, w, h);
-    c.strokeStyle = "#e0dcea";
+    c.strokeStyle = "#777b7e";
     c.lineWidth = 1;
     c.beginPath();
     c.arc(x, y, r, 0, Math.PI * 2);
@@ -81,8 +81,8 @@ export function createGuided({ container, controller, scopeIds, openLab }) {
     c.stroke();
     const dx = b[0] * r * 0.85 - b[1] * r * 0.32,
       dy = -b[2] * r * 0.85 + b[1] * r * 0.14;
-    c.strokeStyle = "#7740d4";
-    c.fillStyle = "#7740d4";
+    c.strokeStyle = "#e4e5e6";
+    c.fillStyle = "#e4e5e6";
     c.lineWidth = 2.5;
     c.beginPath();
     c.moveTo(x, y);

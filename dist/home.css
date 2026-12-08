@@ -1,11 +1,10 @@
 .qst-home h1, .qst-home h2, .qst-home h3, .qst-home p { margin: 0; }
-.intro { padding-block: 72px 41px; }
-.qst-home .intro h1 { font-size: clamp(34px, 5.1vw, 73px); letter-spacing: -.06em; font-weight: 575; line-height: 1.04; text-wrap: balance; }
-.qst-home .intro p { color: var(--lab-muted); max-width: 54ch; font-size: 17px; line-height: 1.6; margin-top: 16px; }
-.bench { background: var(--lab-panel); border: 1px solid var(--lab-frame); border-radius: var(--lab-radius); overflow: clip; box-shadow: 0 20px 64px #0006; }
+.intro { padding-block: 48px 32px; }
+.qst-home .intro p { color: var(--lab-muted); max-width: 56ch; font-size: 16px; line-height: 1.6; margin-top: 12px; }
+.bench { background: var(--lab-panel); border: 1px solid var(--lab-frame); border-radius: var(--lab-radius); overflow: clip; }
 .bench-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 9px 18px; background: var(--lab-toolbar); border-bottom: 1px solid var(--lab-border); }
 .bench-heading { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.bench-heading h2 { font-size: 15px; font-weight: 600; letter-spacing: -.015em; }
+.bench-heading h2 { font-size: 15px; font-weight: 590; letter-spacing: -.015em; }
 .diagram-mark { position: relative; width: 24px; height: 22px; display: block; flex: 0 0 24px; color: var(--lab-muted); }
 .diagram-mark::before, .diagram-mark::after { content: ""; position: absolute; width: 10px; height: 1px; top: 10px; background: var(--lab-accent); transform-origin: center; }
 .diagram-mark::before { left: 4px; transform: rotate(-45deg); }
@@ -14,33 +13,30 @@
 .diagram-mark i:nth-child(1) { top: 3px; left: 9px; }
 .diagram-mark i:nth-child(2) { top: 12px; left: 1px; }
 .diagram-mark i:nth-child(3) { top: 12px; right: 1px; }
-.qst-home .views button { min-height: 34px; padding: 5px 11px; border-radius: 5px; }
+.qst-home .views button { min-height: 34px; padding: 5px 11px; }
 .qst-home .views button:hover:not([aria-pressed="true"]) { color: var(--lab-ink); background: var(--lab-raised); }
 .work { display: grid; grid-template-columns: var(--lab-guide-width) minmax(0, 1fr); }
-.procedure { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; padding: 22px 22px 15px; border-right: 1px solid var(--lab-border); background: var(--lab-guide); }
+.procedure { min-width: 0; padding: 20px; border-right: 1px solid var(--lab-border); background: var(--lab-guide); }
 .procedure ol { position: relative; padding: 0; margin: 0 0 20px; display: grid; list-style: none; }
-.procedure ol::before { content: ""; position: absolute; z-index: 0; width: 1px; top: 16px; bottom: 17px; left: 12px; background: var(--lab-border); }
-.procedure li { display: flex; position: relative; align-items: center; min-height: 44px; gap: 13px; color: var(--lab-muted); font-size: 13px; }
+.procedure ol::before { content: ""; position: absolute; z-index: 0; width: 1px; top: 18px; bottom: 18px; left: 12px; background: var(--lab-border); }
+.procedure li { display: flex; position: relative; align-items: center; min-height: 36px; gap: 12px; color: var(--lab-muted); font-size: 13px; }
 .marker { flex: 0 0 25px; display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid var(--lab-frame); border-radius: 50%; color: var(--lab-muted); background: var(--lab-panel); font: 11px/1 ui-monospace, "Liberation Mono", monospace; }
-.procedure li[aria-current="step"] { color: var(--lab-ink); font-weight: 600; }
-.procedure li[aria-current="step"] .marker { color: var(--lab-action-ink); border-color: var(--lab-action); background: var(--lab-action); }
+.procedure li[aria-current="step"] { color: var(--lab-ink); font-weight: 590; }
+.procedure li[aria-current="step"] .marker { color: var(--lab-page); border-color: var(--lab-ink); background: var(--lab-ink); }
 .procedure li[data-completed="true"] .marker { color: var(--lab-positive); background: var(--lab-selection); border-color: var(--lab-selection-border); font-size: 0; }
 .procedure li[data-completed="true"] .marker::after { content: ""; width: 8px; height: 4px; border: solid currentColor; border-width: 0 0 1px 1px; transform: translateY(-1px) rotate(-45deg); }
 .prompt { border-top: 1px solid var(--lab-border); padding-top: 14px; }
 .qst-home .prompt p { min-height: 4.5em; color: var(--lab-muted); font-size: 13px; line-height: 1.55; margin-bottom: 12px; }
-.qst-home .run { display: flex; align-items: center; justify-content: space-between; text-align: start; gap: 14px; width: 100%; min-height: 50px; padding: 9px 13px; background: var(--lab-action); color: var(--lab-action-ink); border: 1px solid transparent; font-size: 13px; font-weight: 600; }
-.qst-home .run:hover { background: var(--lab-action-hover); }
 .qst-home .reset { color: var(--lab-muted); background: none; border: 0; padding: 4px 0; min-height: 42px; text-decoration: underline; text-underline-offset: 3px; }
 .stage { min-width: 0; background: var(--lab-scene); display: flex; flex-direction: column; }
 .stage .qst-scene { height: clamp(315px, 29vw, 395px); flex: 1 0 auto; }
-.qst-3d-label { border-radius: 4px; }
 .metrics { display: grid; grid-template-columns: .75fr 1.26fr 1.18fr .78fr; margin: 0; border-top: 1px solid var(--lab-border); background: var(--lab-readout); }
 .metrics > div { min-width: 0; padding: 12px 15px 16px; border-right: 1px solid var(--lab-border); }
 .metrics > div:last-child { border-right: 0; }
 .metrics dt { font-size: 11px; color: var(--lab-muted); line-height: 1.4; }
 .metrics dd { color: var(--lab-ink); margin: 4px 0 0; font-size: clamp(16px, 1.7vw, 23px); line-height: 1.2; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .directory { display: grid; grid-template-columns: var(--lab-guide-width) minmax(0,1fr); gap: 24px; padding: 43px 0 31px; }
-.qst-home .directory-heading h2 { font-size: 26px; letter-spacing: -.04em; font-weight: 575; margin-bottom: 6px; }
+.qst-home .directory-heading h2 { font-size: 24px; letter-spacing: -.012em; font-weight: 510; margin-bottom: 6px; }
 .qst-home .directory-heading p { max-width: 27ch; color: var(--lab-muted); font-size: 14px; line-height: 1.55; }
 .directory ul { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--qst-line); }
 .directory li { border-bottom: 1px solid var(--qst-line); }
@@ -65,7 +61,7 @@
 @media (max-width: 800px) {
   .qst-home .qst-header { gap: 10px; }
   .qst-home .qst-experiment-nav { grid-template-columns: repeat(auto-fit,minmax(125px,1fr)); }
-  .intro { padding-block: 40px 28px; }
+  .intro { padding-block: 24px; }
   .qst-home .intro p { font-size: 15px; margin-top: 13px; }
   .work, .directory { grid-template-columns: minmax(0,1fr); }
   .procedure { padding: 14px 17px; border-right: 0; border-bottom: 1px solid var(--lab-border); }

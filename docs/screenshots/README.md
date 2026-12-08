@@ -1,5 +1,28 @@
 # Обновлённый интерфейс лаборатории
 
+## Монохромный вариант по референсу Linear Changelog
+
+Графитовые поверхности, компактные заголовки и светлый контур основного действия
+переносят визуальный акцент на установку. Состояние приборов читается по светлоте
+и подписям. Сплошная линия показывает корреляции, пунктирная — классическую связь.
+
+| Маршрут и состояние | Десктоп, 1440 × 1120 | Телефон, 390 × 844 |
+| --- | --- | --- |
+| `/`, подготовка системы | [Десктоп](changelog-home-desktop.png) | [Телефон](changelog-home-mobile.png) |
+| `/`, после измерения Алисы | [Десктоп](changelog-home-measured-desktop.png) | [Телефон](changelog-home-measured-mobile.png) |
+| `/`, проверка восстановленного состояния | [Десктоп](changelog-home-result.png) | |
+| `/quantum-state-transfer.html?stage=4`, перенос запутанности | [Десктоп](changelog-transfer-desktop.png) | [Телефон](changelog-transfer-mobile.png) |
+| `/quantum-repeaters.html?level=terrain`, готовая трасса | [Десктоп](changelog-repeaters-desktop.png) | [Телефон](changelog-repeaters-mobile.png) |
+| `/cv-teleportation.html`, изображение после отправки | [Десктоп](changelog-image-desktop.png) | [Телефон](changelog-image-mobile.png) |
+| `/tomography.html`, после накопления 128 копий на пиксель | [Десктоп](changelog-tomography-desktop.png) | [Телефон](changelog-tomography-mobile.png) |
+| `/bloch-simulator.html`, первый опыт | [Десктоп](changelog-bloch-desktop.png) | [Телефон](changelog-bloch-mobile.png) |
+| `/teleportation.html`, режим кубитов | [Десктоп](changelog-legacy-qubits-desktop.png) | [Телефон](changelog-legacy-qubits-mobile.png) |
+| `/teleportation.html`, режим CV с графиком | [Десктоп](changelog-legacy-cv-desktop.png) | |
+| `/network.html`, график томографии | [Десктоп](changelog-network-desktop.png) | |
+
+[Главная до обновления на десктопе](design-test-home-desktop.png) ·
+[Главная до обновления на телефоне](design-test-home-mobile.png)
+
 ## Черновик 3D Craft
 
 Локальная ветка `feat/linear-3d-craft` основана на свежем `main`. Для подготовки

@@ -19,9 +19,9 @@ export function studioFloor(width, depth) {
   canvas.width = canvas.height = 256;
   const ctx = canvas.getContext('2d');
   const gradient = ctx.createRadialGradient(128, 128, 5, 128, 128, 128);
-  gradient.addColorStop(0, '#2b2d3a');
-  gradient.addColorStop(.5, '#1c1e28');
-  gradient.addColorStop(1, '#101115');
+  gradient.addColorStop(0, '#2b2d2f');
+  gradient.addColorStop(.5, '#1c1e20');
+  gradient.addColorStop(1, new T.Color(palette.background).getStyle());
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 256, 256);
   const texture = new T.CanvasTexture(canvas);
@@ -61,7 +61,7 @@ export function moduleDetails(group, radius) {
   inset.position.y = .36;
   group.add(inset, ring(radius * .8, .4, palette.outline, .45));
   const aperture = new T.Mesh(new T.CylinderGeometry(radius * .49, radius * .49, .045, 48),
-    new T.MeshStandardMaterial({color: 0x11131c, roughness: .38, metalness: .4,
+    new T.MeshStandardMaterial({color: palette.background, roughness: .38, metalness: .4,
       emissive: palette.active, emissiveIntensity: .12}));
   aperture.position.y = .4;
   group.add(aperture);
