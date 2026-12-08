@@ -8,29 +8,34 @@
   <title>Стенд квантовой сети</title>
   <link rel="stylesheet" href="state-transfer.css">
   <link rel="stylesheet" href="network.css">
+  <link rel="stylesheet" href="network-labs.css">
 </head>
 <body>
   <div class="qst network">
     <a class="qst-skip" href="#parameter">К параметру сценария</a>
     <div id="lab-header"></div>
     <main>
-      <div class="qst-heading"><h1>Стенд квантовой сети</h1><p>Меняйте параметры и смотрите, как измерения, память и шум влияют на результат.</p></div>
+      <div class="qst-heading"><h1>Стенд квантовой сети</h1><p>Выберите опыт и пройдите протокол. Графики модели доступны под установкой.</p></div>
       <nav id="experiments" aria-label="Сценарии сети"></nav>
-      <div class="qst-layout">
-        <section class="qst-guide" aria-labelledby="title">
-          <h2 id="title"></h2>
-          <p id="description" class="qst-next-help"></p>
-          <label id="sliderLabel" for="parameter"></label>
-          <input id="parameter" type="range"><output id="value" for="parameter"></output>
-        </section>
-        <section class="qst-workbench" aria-labelledby="network-results">
-          <h2 id="network-results">Результат модели</h2>
-          <p id="metrics" role="status"></p>
-          <div id="experiment"></div>
-          <svg id="plot" viewBox="0 0 700 290" role="img" aria-label="График модели и текущего значения"></svg>
-          <p id="legend"></p>
-        </section>
-      </div>
+      <div id="network-practice"></div>
+      <details id="model-disclosure" class="qst-disclosure" open>
+        <summary><span>Графики и расчётная модель</span><span aria-hidden="true">+</span></summary>
+        <div id="network-model" class="qst-layout">
+          <section class="qst-guide" aria-labelledby="title">
+            <h2 id="title"></h2>
+            <p id="description" class="qst-next-help"></p>
+            <label id="sliderLabel" for="parameter"></label>
+            <input id="parameter" type="range"><output id="value" for="parameter"></output>
+          </section>
+          <section class="qst-workbench" aria-labelledby="network-results">
+            <h2 id="network-results">Результат модели</h2>
+            <p id="metrics" role="status"></p>
+            <div id="experiment"></div>
+            <svg id="plot" viewBox="0 0 700 290" role="img" aria-label="График модели и текущего значения"></svg>
+            <p id="legend"></p>
+          </section>
+        </div>
+      </details>
       <div class="qst-explore">
         <details class="qst-disclosure"><summary><span>Допущения, формулы и источники</span><span aria-hidden="true">+</span></summary>
           <div class="qst-panel-body qst-education"><p id="assumptions"></p><p id="formula"></p><div id="sources"></div></div>

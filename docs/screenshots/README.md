@@ -1,5 +1,17 @@
 # Обновлённый интерфейс лаборатории
 
+## Практические опыты на стенде
+
+Сравнение с состоянием стенда на коммите `90ee525`. В старой версии были графики и таблицы. Теперь каждый из пяти сценариев можно пройти пошагово. Графики доступны в раскрываемом разделе под установкой. Снимки результатов сделаны в Chromium с воспроизводимой случайной выборкой.
+
+| Опыт и маршрут | Состояние | Десктоп, 1440 × 1000 | Телефон, 390 × 844 |
+| --- | --- | --- | --- |
+| BB84 · `/network.html#bb84` | Сверка базисов и доля ошибок после ручного перехвата | [До](network-labs/bb84-desktop-before.png) · [После](network-labs/bb84-desktop.png) | [До](network-labs/bb84-mobile-before.png) · [После](network-labs/bb84-mobile.png) |
+| CHSH · `/network.html#chsh` | Сравнение двух стратегий на 129 раундах | [До](network-labs/chsh-desktop-before.png) · [После](network-labs/chsh-desktop.png) | [До](network-labs/chsh-mobile-before.png) · [После](network-labs/chsh-mobile.png) |
+| Квантовая память · `/network.html#memory` | Интерференция до хранения и после выдержки 5 мс | [До](network-labs/memory-desktop-before.png) · [После](network-labs/memory-desktop.png) | [До](network-labs/memory-mobile-before.png) · [После](network-labs/memory-mobile.png) |
+| Коррекция ошибок · `/network.html#correction` | Синдром, исправление и сравнение 512 испытаний | [До](network-labs/correction-desktop-before.png) · [После](network-labs/correction-desktop.png) | [До](network-labs/correction-mobile-before.png) · [После](network-labs/correction-mobile.png) |
+| Remote CNOT · `/network.html#gate` | Доставка двух битов и сравнение с классической командой | [До](network-labs/gate-desktop-before.png) · [После](network-labs/gate-desktop.png) | [До](network-labs/gate-mobile-before.png) · [После](network-labs/gate-mobile.png) |
+
 ## Актуальные маршруты лаборатории
 
 Главная и четыре основных эксперимента используют общую навигацию.

@@ -1,4 +1,5 @@
 import * as M from './network.js';
+import {mountNetworkLab} from './network-labs.js';
 import {experimentHeader, integer, percent} from './experiment-shell.js';
 
 document.getElementById('lab-header').innerHTML = experimentHeader();
@@ -17,7 +18,36 @@ function svg(tag,attrs,text){const e=document.createElementNS(NS,tag);for(const 
 function plot(series,{min=0,max=1,threshold=null,vertical=null,label='Вероятность',log=false}={}){const root=$('plot');root.replaceChildren();const X=x=>60+600*(x-current.min)/(current.max-current.min),Y=y=>230-195*(log?(Math.log10(Math.max(y,1e-12))-min)/(max-min):(y-min)/(max-min));root.append(svg('path',{d:'M60 25V230H665',fill:'none',stroke:'#888'}));for(let i=0;i<=4;i++){const y=min+(max-min)*i/4;root.append(svg('text',{x:3,y:234-195*i/4,'font-size':12},log?'10^'+y.toFixed(1):(y*100).toFixed(0)+'%'));}for(let i=0;i<=4;i++){const x=current.min+(current.max-current.min)*i/4;root.append(svg('text',{x:X(x)-10,y:251,'font-size':12},x.toFixed(0)));}root.append(svg('text',{x:60,y:16,'font-size':12},label),svg('text',{x:60,y:280,'font-size':12},current.label));if(threshold!==null)root.append(svg('path',{d:`M60 ${Y(threshold)}H660`,stroke:'#777','stroke-dasharray':'5 5'}));if(vertical!==null)root.append(svg('path',{d:`M${X(vertical)} 25V230`,stroke:'#777','stroke-dasharray':'5 5'}));const v=+$('parameter').value;for(const s of series){root.append(svg('polyline',{points:Array.from({length:201},(_,i)=>{const x=current.min+(current.max-current.min)*i/200;return `${X(x)},${Y(s.fn(x))}`;}).join(' '),fill:'none',stroke:s.color,'stroke-width':2,'stroke-dasharray':s.color==='#929292'?'10 3':'none'}));root.append(svg('circle',{cx:X(v),cy:Y(s.fn(v)),r:4,fill:s.color}));}$('legend').textContent=series.map(s=>s.name).join(' · ')+(threshold!==null||vertical!==null?' · Мелкий пунктир: порог':'');}
 function image(canvas,values){const ctx=canvas.getContext('2d');values.forEach((p,i)=>{const c=Math.round(255*Math.max(0,Math.min(1,p)));ctx.fillStyle=`rgb(${c},${c},${c})`;ctx.fillRect(i%16,Math.floor(i/16),1,1);});}
 const pixels=Array.from({length:256},(_,i)=>{const x=i%16,y=Math.floor(i/16);return (x>=3&&x<=12&&y>=3&&y<=12&&!(x>=6&&x<=9&&y>=6&&y<=9))?.8:.2;});
-function open(id){current=definitions.find(d=>d.id===id)||definitions[0];history.replaceState(null,'','#'+current.id);for(const b of $('experiments').children)b.setAttribute('aria-pressed',String(b.dataset.id===current.id));for(const field of ['title','description','assumptions','formula'])$(field).textContent=current[field];$('sliderLabel').textContent=current.label;Object.assign($('parameter'),{min:current.min,max:current.max,step:1,value:current.value});$('sources').replaceChildren();for(const [title,url]of current.sources){const a=document.createElement('a');a.href=url;a.textContent=title;a.target='_blank';a.rel='noreferrer';$('sources').append(a);}$('experiment').replaceChildren();render();}
+function open(id) {
+  current = definitions.find(item => item.id === id) ?? definitions[0];
+  history.replaceState(null, '', '#' + current.id);
+  const practice = mountNetworkLab(current.id, $('network-practice'));
+  const disclosure = $('model-disclosure');
+  disclosure.open = !practice;
+  disclosure.querySelector('summary').hidden = !practice;
+  const skip = document.querySelector('.qst-skip');
+  skip.href = practice ? '#practice-next' : '#parameter';
+  skip.textContent = practice ? 'К основному действию' : 'К параметру сценария';
+  for (const button of $('experiments').children) {
+    button.setAttribute('aria-pressed', String(button.dataset.id === current.id));
+  }
+  for (const field of ['title', 'description', 'assumptions', 'formula']) {
+    $(field).textContent = current[field];
+  }
+  $('sliderLabel').textContent = current.label;
+  Object.assign($('parameter'), {min:current.min,max:current.max,step:1,value:current.value});
+  $('sources').replaceChildren();
+  for (const [title, url] of current.sources) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.textContent = title;
+    link.target = '_blank';
+    link.rel = 'noreferrer';
+    $('sources').append(link);
+  }
+  $('experiment').replaceChildren();
+  render();
+}
 function render(){const v=+$('parameter').value,p=v/100,id=current.id,area=$('experiment');$('value').textContent=id==='tomography'?`N = ${v}`:id==='memory'||id==='repeaters'?`${v} км`:`${v}%`;
 if(id==='tomography'){if(!area.firstChild)area.innerHTML='<div class="images"><div>Вероятности оригинала<br><canvas id="inputImage" width="16" height="16"></canvas></div><div>Оценка Боба<br><canvas id="outputImage" width="16" height="16"></canvas></div></div>';const estimated=M.tomography(pixels,v);image($('inputImage'),pixels);image($('outputImage'),estimated);const rms=Math.sqrt(estimated.reduce((s,x,i)=>s+(x-pixels[i])**2,0)/256);$('metrics').textContent=`RMS яркости этой выборки: ${percent(rms)}. Ожидаемая RMS: ${percent(.4/Math.sqrt(v))}. Копий на пиксель: ${integer(v)}.`;plot([{name:'Светлая линия: ожидаемая RMS',color:'#e0e0e0',fn:n=>.4/Math.sqrt(n)}],{max:.5,threshold:.05,label:'Ошибка яркости; цель ≤5%'});}
 if(id==='memory'){const a=M.memory(v),b=M.memory(v,.01);area.textContent=`Алиса: измерение · обычный сигнал в пути ${(a.delay*1000).toFixed(2)} мс · Боб: хранение → коррекция`;$('metrics').textContent=`F̄: ${percent(a.fidelity)}; с памятью 10 мс: ${percent(b.fidelity)}. Критическая дистанция при T₂=1 мс: ${M.criticalDistance().toFixed(0)} км.`;plot([{name:'Светлая линия: T₂=1 мс',color:'#e0e0e0',fn:d=>M.memory(d).fidelity},{name:'Широкий пунктир: T₂=10 мс',color:'#929292',fn:d=>M.memory(d,.01).fidelity}],{min:.5,max:1,threshold:2/3,label:'Средняя fidelity; классическая граница 2/3'});}
@@ -28,4 +58,6 @@ if(id==='bb84'){const rows=M.bb84Sample(p),kept=rows.filter(r=>r.kept),errors=ke
 if(id==='gate'){const branches=M.remoteCNOT([Math.SQRT1_2,0,Math.SQRT1_2,0]);area.innerHTML='<p>Алиса A: |+⟩ · ресурс a—b: Bell-пара · Боб B: |0⟩</p><ol><li>CNOT(A,a), измерение a в Z.</li><li>Алиса отправляет m; Боб применяет Xᵐ к b.</li><li>CNOT(b,B), измерение b в X.</li><li>Боб отправляет n; Алиса применяет Zⁿ к A.</li></ol><table><thead><tr><th>m,n</th><th>Вероятность</th><th>Коррекции</th><th>Идеальный выход A,B</th></tr></thead><tbody id="gateBranches"></tbody></table>';for(const b of branches){const tr=document.createElement('tr');for(const value of [`${b.m},${b.n}`,percent(b.probability),`X^${b.m} на b; Z^${b.n} на A`,'(|00⟩+|11⟩)/√2']){const td=document.createElement('td');td.textContent=value;tr.append(td);}$('gateBranches').append(tr);}$('metrics').textContent=`F выходной Bell-пары: ${percent(M.remoteGateFidelity(p))}. ${p<2/3?'Запутанность выхода удостоверена: F>1/2.':'Свидетель F>1/2 не выполнен.'} Потрачены 1 Bell-пара и 2 классических бита.`;plot([{name:'Светлая линия: F выходной Bell-пары',color:'#e0e0e0',fn:x=>M.remoteGateFidelity(x/100)}],{threshold:.5,label:'Bell fidelity; свидетель запутанности >1/2'});}
 }
 for(const d of definitions){const b=document.createElement('button');b.textContent=d.title;b.dataset.id=d.id;b.onclick=()=>open(d.id);$('experiments').append(b);}
-$('parameter').oninput=render;open(location.hash.slice(1));
+$('parameter').oninput = render;
+window.addEventListener('hashchange', () => open(location.hash.slice(1)));
+open(location.hash.slice(1));
