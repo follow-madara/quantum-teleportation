@@ -22,8 +22,8 @@ test('every laboratory receives the same header with exactly one active item', (
     const positions = experimentPages.map(([, label]) => header.indexOf(label));
     assert.deepEqual([...positions].sort((a, b) => a - b), positions);
     assert.ok(header.includes('aria-label="Эксперименты"'));
-    assert.equal(header.includes('href="./"'), false);
+    assert.match(header, /<a href="\.\/" class="qst-brand">/);
   }
-  assert.match(legacySimulatorLink, /href="\.\/"/);
+  assert.match(legacySimulatorLink, /href="bloch-simulator\.html"/);
   assert.match(legacySimulatorLink, /Прежний симулятор со сферами Блоха/);
 });

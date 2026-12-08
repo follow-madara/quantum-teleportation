@@ -253,7 +253,7 @@ try {
   await page.unroute('**/repeaters-main.js');
   await page.emulateMedia({reducedMotion: 'no-preference'});
   for (const [path, selector, name] of [
-    ['/', '[data-local-id=scene] canvas', 'repeaters-navigation-legacy'],
+    ['/bloch-simulator.html', '[data-local-id=scene] canvas', 'repeaters-navigation-legacy'],
     ['/quantum-state-transfer.html', '[data-scene] canvas', 'repeaters-navigation-transfer']
   ]) {
     await page.goto(base + path); await page.waitForSelector(selector);

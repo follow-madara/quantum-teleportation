@@ -1,3 +1,4 @@
+import {scenePalette} from './scene-palette.js';
 import {sampleStroke} from './cv-experiment.js';
 
 export function samplePlanet() {
@@ -22,7 +23,7 @@ export function paintDrawing(canvas, strokes, connected = true) {
   const ctx = canvas.getContext('2d');
   const size = canvas.width;
   ctx.clearRect(0, 0, size, size);
-  ctx.strokeStyle = ctx.fillStyle = '#dce8d3';
+  ctx.strokeStyle = ctx.fillStyle = '#' + scenePalette.lamp.toString(16);
   ctx.lineWidth = size * .006;
   ctx.lineCap = ctx.lineJoin = 'round';
   for (const stroke of strokes) {

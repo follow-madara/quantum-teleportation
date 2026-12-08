@@ -14,3 +14,5 @@
 .experiment-links { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 8px 24px; }
 .experiment-links a { display: inline-flex; align-items: center; min-height: 44px; color: #364a41; font-size: 13px; text-underline-offset: 5px; }
 .experiment-links a:focus-visible { outline: 2px solid #364a41; outline-offset: 3px; }
+
+.legacy-network-link { padding: 8px 24px; }
