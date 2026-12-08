@@ -88,7 +88,7 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
       const band = new T.Mesh(new T.TorusGeometry(.33, .015, 6, 32), new T.MeshBasicMaterial({color: scenePalette.ring}));
       band.rotation.x = Math.PI / 2; band.position.y = advanced ? 1.13 : .8; group.add(band);
       if (advanced) {
-        const top = edged(new T.CylinderGeometry(.12, .2, .2, 6), 0x565968);
+        const top = edged(new T.CylinderGeometry(.12, .2, .2, 6), 0x56595b);
         top.position.y = 1.2; group.add(top);
       }
     }
@@ -128,6 +128,9 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
       const hit = new T.Mesh(new T.BoxGeometry(1.1, 1.8, 1.1), new T.MeshBasicMaterial({transparent: true, opacity: 0, depthWrite: false}));
       hit.position.y = .7; hit.userData.selection = {kind: 'site', id: item.id}; group.add(hit); interactive.push(hit);
       group.add(ring(item.kind === 'city' ? .86 : .59, .05, scenePalette.outline, .4));
+      const selectionRing = ring(item.kind === 'city' ? .96 : .68, .09, scenePalette.signal);
+      selectionRing.visible = false;
+      group.add(selectionRing);
       const lower = new T.Mesh(cylinder(item.kind === 'city' ? .86 : .58,
         item.kind === 'city' ? .88 : .6, .1, 6), graphite(scenePalette.platform));
       lower.position.y = -.12;
@@ -135,7 +138,7 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
       const cells = [];
       if (item.kind === 'city') {
         for (const [x, z, h] of [[-.3, -.12, .65], [.12, -.22, 1.05], [.3, .13, .55], [-.18, .25, .4]]) {
-          const building = edged(new T.BoxGeometry(.24, h, .26), 0x3a3d49);
+          const building = edged(new T.BoxGeometry(.24, h, .26), 0x3a3d3f);
           building.position.set(x, h / 2 + .15, z); group.add(building);
           const roof = new T.Mesh(new T.BoxGeometry(.27, .025, .29), graphite(scenePalette.bodyDisabled));
           roof.position.set(x, h + .17, z);
@@ -147,12 +150,12 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
         }
       }
       for (let i = 0; i < 4; i++) {
-        const cell = edged(new T.BoxGeometry(.14, .09, .16), 0x373949);
+        const cell = edged(new T.BoxGeometry(.14, .09, .16), scenePalette.body);
         cell.position.set((i - 1.5) * .19, .2, .37); group.add(cell); cells.push(cell);
       }
       const purifier = new T.Mesh(new T.TorusGeometry(.38, .025, 6, 32), new T.MeshBasicMaterial({color: scenePalette.success}));
       purifier.rotation.x = Math.PI / 2; purifier.position.y = .34; purifier.visible = false; group.add(purifier);
-      nodes.set(item.id, {group, point, body, cells, purifier, equipment: null, equipmentType: null, item});
+      nodes.set(item.id, {group, point, body, cells, purifier, selectionRing, equipment: null, equipmentType: null, item});
       label(item.id, siteTitle(next.level, item.id), point.clone().add(new T.Vector3(0, item.kind === 'city' ? 1.4 : 1.2, 0)), item.kind === 'city');
     }
     for (const edge of next.level.edges) {
@@ -178,7 +181,7 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
             root.add(terrace);
           }
           const mountain = new T.Mesh(new T.ConeGeometry(radius, tall, 7),
-            new T.MeshStandardMaterial({color: 0x343641, roughness: .9, metalness: .1, flatShading: true}));
+            new T.MeshStandardMaterial({color: 0x343638, roughness: .9, metalness: .1, flatShading: true}));
           mountain.position.copy(center).setY(tall / 2 + .17);
           mountain.rotation.y = i * .8;
           root.add(mountain);
@@ -202,14 +205,14 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
       const riverX = nodes.get(riverEdge.from).point.x + .8;
       const points = Array.from({length: 25}, (_, i) => new T.Vector3(riverX + Math.sin(i * .35) * .25, -.07, -mapDepth / 2 + i / 24 * mapDepth));
       const riverCurve = new T.CatmullRomCurve3(points);
-      const bank = new T.Mesh(new T.TubeGeometry(riverCurve, 64, .32, 8, false), graphite(0x191b26));
+      const bank = new T.Mesh(new T.TubeGeometry(riverCurve, 64, .32, 8, false), graphite(0x191b1d));
       root.add(bank);
       const river = new T.Mesh(new T.TubeGeometry(riverCurve, 64, .23, 8, false),
-        new T.MeshStandardMaterial({color: 0x414d7a, roughness: .22, metalness: .55, transparent: true, opacity: .74}));
+        new T.MeshStandardMaterial({color: 0x41494b, roughness: .22, metalness: .55, transparent: true, opacity: .74}));
       river.scale.y = .23;
       river.position.y = -.015;
       root.add(river);
-      root.add(line(points.map(p => p.clone().add(new T.Vector3(.2, .03, 0))), 0x8394bf));
+      root.add(line(points.map(p => p.clone().add(new T.Vector3(.2, .03, 0))), 0x838d90));
       label('river', 'Река', new T.Vector3(riverX, .2, -mapDepth / 2 + .3));
     }
     const a = nodes.get(next.level.endpoints[0]).point.clone(), b = nodes.get(next.level.endpoints[1]).point.clone();
@@ -221,22 +224,27 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
   }
   function positionLabels() {
     const occupied = [];
-    for (const value of [...labels].sort((a, b) => Number(b.important) - Number(a.important))) {
+    const selectedId = presentation.selection?.kind === 'site' ? presentation.selection.id : null;
+    const priority = label => label.id === selectedId ? 2 : Number(label.important);
+    for (const value of [...labels].sort((a, b) => priority(b) - priority(a))) {
+      const selected = value.id === selectedId;
+      value.node.dataset.active = String(selected);
+      value.leader.dataset.active = String(selected);
       const projected = value.point.clone().project(camera);
       const x = (projected.x + 1) * width / 2, y = (1 - projected.y) * height / 2;
       value.node.hidden = value.leader.hidden = true;
       if (projected.z < -1 || projected.z > 1 || x < 5 || x > width - 5
-        || width < 550 && !value.important && value.id !== presentation.selection?.id) continue;
+        || width < 550 && !value.important && !selected) continue;
       value.node.hidden = false;
-      const w = value.node.offsetWidth || 85;
+      const w = value.node.offsetWidth, h = value.node.offsetHeight;
       value.node.hidden = true;
       const left = Math.max(8, Math.min(width - w - 8, x - w / 2));
       for (const offset of [-27, -58, 12, 43]) {
-        const top = y + offset, rect = {left, right: left + w, top, bottom: top + 25};
+        const top = y + offset, rect = {left, right: left + w, top, bottom: top + h};
         if (top < 8 || top > height - 30 || occupied.some(r => rect.left < r.right + 6 && rect.right > r.left - 6 && rect.top < r.bottom + 5 && rect.bottom > r.top - 5)) continue;
         occupied.push(rect); value.node.hidden = value.leader.hidden = false;
         value.node.style.left = `${left}px`; value.node.style.top = `${top}px`;
-        const dx = left + w / 2 - x, dy = top + (offset < 0 ? 25 : 0) - y;
+        const dx = left + w / 2 - x, dy = top + (offset < 0 ? h : 0) - y;
         value.leader.style.cssText = `left:${x}px;top:${y}px;width:${Math.hypot(dx, dy)}px;transform:rotate(${Math.atan2(dy, dx)}rad)`;
         break;
       }
@@ -259,7 +267,9 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
     let animating = progress < 1;
     for (const [id, node] of nodes) {
       const pulse = pulses.get(`site:${id}`), glowing = pulse && time < pulse.until;
-      node.body.material.color.setHex(glowing ? pulse.color : presentation.selection?.id === id && presentation.selection.kind === 'site' ? 0x565c84 : scenePalette.body);
+      const selected = presentation.selection?.kind === 'site' && presentation.selection.id === id;
+      node.selectionRing.visible = selected;
+      node.body.material.color.setHex(glowing ? pulse.color : selected ? scenePalette.idle : scenePalette.body);
       if (glowing) animating = true;
     }
     for (const [id, edge] of edges) {
@@ -310,7 +320,7 @@ export function createRepeatersScene(host, {onSelect = () => {}} = {}) {
         const cells = memoryCells(next, id);
         node.cells.forEach((cell, i) => {
           cell.visible = i < cells.length;
-          cell.material.color.setHex(0x373949);
+          cell.material.color.setHex(scenePalette.body);
           if (cells[i]?.filled) cell.material.color.lerp(new T.Color(scenePalette.success), cells[i].visibility);
           cell.scale.y = cells[i]?.filled ? 1.8 : 1;
         });

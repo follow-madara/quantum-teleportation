@@ -7,7 +7,7 @@ const $ = mountExperiment({
   current: 'tomography.html',
   content: tomographyContent,
   guide: `
-    <h2>Запустите измерение</h2>
+    <h2 id="tomo-step">Запустите измерение</h2>
     <p class="qst-next-help tomo-next-help">Каждый пиксель получает свою серию независимо подготовленных копий кубита.</p>
     <label for="picture">Картинка для опыта
       <select id="picture">
@@ -101,7 +101,9 @@ function renderPixel() {
 
 function render(status) {
   const copies = experiment.copiesPerPixel;
+  $('tomo-step').textContent = copies ? 'Уточните карту' : 'Запустите измерение';
   $('copies').textContent = integer(copies);
+  $('copies').parentElement.dataset.emphasis = String(Boolean(copies));
   $('total').textContent = integer(copies * probabilities.length);
   $('uncertainty').textContent = percent(experiment.maxStandardError);
   $('reference').disabled = copies === 0;

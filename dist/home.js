@@ -123,6 +123,8 @@ function render(snapshot) {
   get('message').textContent = trial?.messageReceived ? 'Доставлено' : trial?.outcome != null ? 'Не отправлено' : 'Ожидание';
   get('registration').textContent = percent(trial?.result?.successProbability ?? protocolMetrics(config.hardware).successProbability);
   get('fidelity').textContent = percent(trial?.result?.fidelity);
+  const observed = next === 2 ? 'outcome' : next === 3 ? 'message' : finished ? 'fidelity' : null;
+  for (const id of ['outcome', 'message', 'fidelity']) get(id).parentElement.dataset.emphasis = String(id === observed);
   scene?.update(snapshot);
 }
 

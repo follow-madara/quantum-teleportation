@@ -45,7 +45,11 @@ export function createExperiment({
     const { step, outcome, mode, result, settings: s } = controller.getState();
     container
       .querySelectorAll("[data-mode]")
-      .forEach((b) => b.classList.toggle("selected", b.dataset.mode === mode));
+      .forEach((button) => {
+        const selected = button.dataset.mode === mode;
+        button.classList.toggle("selected", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      });
     $("sweep").value = controller.getState().sweep;
     $("research").hidden = mode !== "research";
     $("pageTitle").textContent =
@@ -155,8 +159,8 @@ export function createExperiment({
       t = 24,
       b = h - 40;
     ctx.font = "12px Segoe UI";
-    ctx.fillStyle = "#8a8fa4";
-    ctx.strokeStyle = "#eef0f7";
+    ctx.fillStyle = "#a9aaac";
+    ctx.strokeStyle = "#343537";
     ctx.lineWidth = 1;
     for (let i = 0; i <= 4; i++) {
       const y = b - ((b - t) * i) / 4;
@@ -171,8 +175,8 @@ export function createExperiment({
       ctx.fillText(`${i * 20}%`, x - 10, b + 22);
     }
     const g = ctx.createLinearGradient(0, t, 0, b);
-    g.addColorStop(0, "#8751e52a");
-    g.addColorStop(1, "#8751e502");
+    g.addColorStop(0, "#c4c6c82a");
+    g.addColorStop(1, "#c4c6c802");
     ctx.beginPath();
     ctx.moveTo(l, b);
     for (const [x, y] of sweepData)
@@ -184,7 +188,7 @@ export function createExperiment({
     ctx.beginPath();
     for (const [x, y] of sweepData)
       ctx.lineTo(l + x * (r - l), b - y * (b - t));
-    ctx.strokeStyle = "#8550e3";
+    ctx.strokeStyle = "#e4e5e6";
     ctx.lineWidth = 2.5;
     ctx.stroke();
     $("chartNote").textContent =
