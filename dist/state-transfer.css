@@ -46,7 +46,6 @@ body { margin: 0; }
   z-index: 10;
 }
 .qst-skip:focus { transform: translateY(0); }
-.qst-legacy { font-size: var(--lab-label-size); }
 .qst-scenario-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) min(100%, 275px);
@@ -61,10 +60,19 @@ body { margin: 0; }
 .qst-heading > p:last-child { max-width: 65ch; color: var(--lab-muted); margin: 12px 0 0; font-size: 15px; line-height: 1.7; }
 .qst-layout {
   --lab-section-inset: 28px;
+  position: relative;
   display: grid;
   grid-template-columns: var(--lab-guide-width) minmax(0, 1fr);
   gap: var(--lab-section-gap);
+  padding-block-start: 1px;
+}
+.qst-layout::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--lab-radius) 0;
   border-block-start: 1px solid var(--lab-border);
+  pointer-events: none;
 }
 .qst-workbench {
   min-width: 0;
@@ -111,10 +119,22 @@ body { margin: 0; }
 }
 .qst-metrics > [data-emphasis='true'] { background: var(--lab-panel); box-shadow: inset 0 2px var(--lab-accent); }
 .qst-guide {
+  position: relative;
   min-width: 0;
-  padding: calc(var(--lab-section-inset) + 8px) 0 0 16px;
-  border-inline-start: 1px solid var(--lab-border);
+  padding: calc(var(--lab-section-inset) + 8px) 0 0 17px;
   align-self: start;
+}
+.qst-guide::before {
+  content: '';
+  position: absolute;
+  inset-block: -1px 0;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  inline-size: var(--lab-radius);
+  border-block-start: 1px solid var(--lab-border);
+  border-inline-start: 1px solid var(--lab-border);
+  border-start-start-radius: var(--lab-radius);
+  pointer-events: none;
 }
 .qst-guide > .qst-kicker { letter-spacing: 0; font-size: .8125rem; }
 .qst h2 { font-size: 23px; line-height: 1.3; letter-spacing: -.02em; font-weight: 500; margin: 0 0 15px; text-wrap: balance; }
@@ -211,7 +231,7 @@ body { margin: 0; }
   .qst-scene-caption { padding: 10px 14px; }
   .qst-metrics > div { padding: 10px 14px; border-block-end: 1px solid var(--lab-border); }
   .qst-metrics strong { font-size: 21px; }
-  .qst-guide { padding: var(--lab-section-inset) 0 0 13px; }
+  .qst-guide { padding: var(--lab-section-inset) 0 0 14px; }
   .qst input[type='number'] { font-size: 1rem; }
   .qst-next-help { min-height: 0; }
   .qst-settings, .qst-run-settings { display: block; }

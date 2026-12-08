@@ -1,4 +1,4 @@
-import {experimentHeader, experimentPages, legacySimulatorLink, percent} from './experiment-shell.js';
+import {experimentHeader, experimentPages, percent} from './experiment-shell.js';
 import {StateTransferExperiment} from './state-transfer-experiment.js';
 import {stateTransferContent} from './state-transfer-content.js';
 import {protocolMetrics} from './state-transfer-physics.js';
@@ -9,7 +9,6 @@ const events = new AbortController();
 const listen = (node, event, handler) => node.addEventListener(event, handler, {signal: events.signal});
 
 get('top').innerHTML = experimentHeader();
-get('legacy').innerHTML = legacySimulatorLink;
 
 const summaries = {
   'quantum-state-transfer.html': 'Измерьте кубит и восстановите состояние у Боба.',

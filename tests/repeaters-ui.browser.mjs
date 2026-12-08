@@ -253,13 +253,13 @@ try {
   await page.unroute('**/repeaters-main.js');
   await page.emulateMedia({reducedMotion: 'no-preference'});
   for (const [path, selector, name] of [
-    ['/bloch-simulator.html', '[data-local-id=scene] canvas', 'repeaters-navigation-legacy'],
+    ['/network.html', '#plot', 'repeaters-navigation-network'],
     ['/quantum-state-transfer.html', '[data-scene] canvas', 'repeaters-navigation-transfer']
   ]) {
     await page.goto(base + path); await page.waitForSelector(selector);
     assert.equal(await page.locator('nav[aria-label="Эксперименты"] > *').count(), 4);
     await screenshot(name);
-    await page.locator('a[href="quantum-repeaters.html"]').click(); await page.waitForSelector('[data-scene] canvas');
+    await page.locator('.qst-experiment-nav a[href="quantum-repeaters.html"]').click(); await page.waitForSelector('[data-scene] canvas');
   }
   assert.deepEqual(errors, []); assert.deepEqual(responses, []);
   console.log('PASS WebGL fallback, all three pages, local HTTP resources, no page errors');

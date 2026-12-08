@@ -3,7 +3,7 @@ import {repeatersContent as content} from './repeaters-content.js';
 import {REPEATER_TYPES, fiberSpan} from './repeaters-physics.js';
 import {createRepeatersScene, REPEATER_VIEWS} from './repeaters-scene.js';
 import {siteTitle, routeEdges, nextSites, memoryCells} from './repeaters-view.js';
-import {experimentHeader, legacySimulatorLink} from './experiment-shell.js';
+import {experimentHeader} from './experiment-shell.js';
 
 const numberFormat = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
 const percentFormat = new Intl.NumberFormat('ru-RU', {style: 'percent', maximumFractionDigits: 1});
@@ -76,7 +76,7 @@ export function mountRepeaters(host, {syncUrl = false, random = Math.random, sce
       <details class="qst-disclosure qst-education"><summary><span>Разобраться в задаче<small>Подсказки и значение показателей</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body"><ol data-hints></ol>${content.metrics.map(blockMarkup).join('')}</div></details>
       <details class="qst-disclosure qst-education"><summary><span>${content.technologicalLimits.title}<small>Потери, память и вероятностные операции</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body">${content.technologicalLimits.blocks.map(blockMarkup).join('')}</div></details>
       <details class="qst-disclosure qst-education"><summary><span>${content.modelAssumptions.title}<small>Что именно рассчитывает этот эксперимент</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body">${content.modelAssumptions.blocks.map(blockMarkup).join('')}</div></details>
-    </div><footer class="qst-footer"><span>Состояния Вернера · конечная память · обычная связь</span>${legacySimulatorLink}</footer>
+    </div><footer class="qst-footer"><span>Состояния Вернера · конечная память · обычная связь</span><a href="network.html">Стенд квантовой сети</a></footer>
     <details class="qst-reference"><summary>Источники модели</summary><ul>${content.sources.map(item => `<li><a href="${item.url}" target="_blank" rel="noreferrer">${item.title}</a></li>`).join('')}</ul></details>
   </div>`;
   const $ = selector => host.querySelector(selector);

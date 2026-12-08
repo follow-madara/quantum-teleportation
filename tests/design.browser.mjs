@@ -135,12 +135,14 @@ try {
   assert.equal(await page.locator('#copies').textContent(), '128');
   await widthsAndScreens('tomography');
 
-  await page.getByRole('link', {name: 'Прежний симулятор со сферами Блоха'}).click();
-  assert.equal(new URL(page.url()).pathname, '/bloch-simulator.html');
-  await page.locator('[data-local-id=scene] canvas').waitFor();
-  await widthsAndScreens('bloch');
+  await page.locator('.qst-brand').click();
+  await page.getByRole('link', {name: 'Стенд квантовой сети', exact: true}).click();
+  assert.equal(new URL(page.url()).pathname, '/network.html');
+  await page.locator('#parameter').press('ArrowRight');
+  assert.equal(await page.locator('#parameter').inputValue(), '2');
+  await widthsAndScreens('network');
   assert.deepEqual(errors, []);
-  console.log('PASS home protocol, shared navigation, four experiment workflows, legacy route, 320–1920 px and axe on all six pages');
+  console.log('PASS home protocol, shared navigation, four experiment workflows, network stand, 320–1920 px and axe on all six pages');
 } finally {
   await browser.close();
 }

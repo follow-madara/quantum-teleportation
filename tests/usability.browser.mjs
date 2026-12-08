@@ -34,24 +34,24 @@ async function install(site, type) {
   await page.locator('[data-action=apply-site]').click();
 }
 try {
-  await page.goto(`${base}/bloch-simulator.html`); await page.waitForSelector('[data-local-id=scene] canvas');
+  await page.goto(`${base}/quantum-state-transfer.html?stage=3`); await page.waitForSelector('[data-scene] canvas');
   await page.evaluate(() => { window.testPersistedRestores = 0; addEventListener('pageshow', event => { if (event.persisted) window.testPersistedRestores++; }); });
   for (let i = 0; i < 3; i++) {
     await page.locator('a[href="quantum-repeaters.html"]').click(); await page.waitForSelector('[data-level-select]');
-    await page.goBack({waitUntil: 'commit'}); await page.waitForSelector('[data-local-id=scene] canvas');
+    await page.goBack({waitUntil: 'commit'}); await page.waitForSelector('[data-scene] canvas');
   }
   console.log('History cache restores observed:', await page.evaluate(() => window.testPersistedRestores ?? 0));
   for (let i = 0; i < 3; i++) {
     await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide', {persisted: true})));
-    assert.equal(await page.locator('#teleportationExperiment').textContent(), '');
+    assert.equal(await page.locator('#state-transfer').textContent(), '');
     await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true})));
-    await page.waitForSelector('[data-local-id=scene] canvas');
+    await page.waitForSelector('[data-scene] canvas');
     assert.equal(await page.locator('nav[aria-label="Эксперименты"]').count(), 1);
   }
-  await page.locator('[data-mode=lab]').click();
-  await page.waitForSelector('[data-local-id=next]');
-  await shot('usability-history-restored.png');
-  console.log('PASS browser Back and three persisted page lifecycle cycles restore the legacy simulator');
+  await page.locator('[data-action=next]').click();
+  assert.match(await page.locator('[data-attempt-progress]').textContent(), /шаг 2 из 5/);
+  await shot('usability-transfer-history-restored.png');
+  console.log('PASS browser Back and three persisted page lifecycle cycles restore state transfer');
 
   await fixture('plain');
   await page.locator('[data-action=primary]').click();

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {experimentPages, experimentHeader, legacySimulatorLink} from '../dist/experiment-shell.js';
+import {experimentPages, experimentHeader} from '../dist/experiment-shell.js';
 
 test('shared navigation registers existing laboratory routes in one stable order', () => {
   assert.deepEqual(experimentPages, [
@@ -24,6 +24,4 @@ test('every laboratory receives the same header with exactly one active item', (
     assert.ok(header.includes('aria-label="Эксперименты"'));
     assert.match(header, /<a href="\.\/" class="qst-brand">/);
   }
-  assert.match(legacySimulatorLink, /href="bloch-simulator\.html"/);
-  assert.match(legacySimulatorLink, /Прежний симулятор со сферами Блоха/);
 });

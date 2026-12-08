@@ -23,8 +23,6 @@ export function experimentHeader(current) {
   </header>`;
 }
 
-export const legacySimulatorLink = '<a class="qst-legacy" href="bloch-simulator.html">Прежний симулятор со сферами Блоха</a>';
-
 export function mountExperiment({current, content, guide, bench}) {
   document.querySelector('#experiment').innerHTML = `
     <a class="qst-skip" href="#experiment-action">К основному действию</a>
@@ -41,7 +39,6 @@ export function mountExperiment({current, content, guide, bench}) {
           <div class="qst-panel-body qst-education">${content.physics}</div>
         </details>
       </div>
-    </main>
-    <footer class="qst-footer">${legacySimulatorLink}</footer>`;
+    </main>`;
   return id => document.getElementById(id);
 }

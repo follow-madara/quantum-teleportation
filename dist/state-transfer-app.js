@@ -2,7 +2,7 @@ import {StateTransferExperiment} from './state-transfer-experiment.js';
 import {stateTransferContent as content} from './state-transfer-content.js';
 import {protocolMetrics} from './state-transfer-physics.js';
 import {createStateTransferScene, SCENE_VIEWS} from './state-transfer-scene.js';
-import {experimentHeader, legacySimulatorLink} from './experiment-shell.js';
+import {experimentHeader} from './experiment-shell.js';
 
 const percentFormat = new Intl.NumberFormat('ru-RU', {style: 'percent', maximumFractionDigits: 1});
 const percent = value => value == null ? '—' : percentFormat.format(Math.max(0, Math.min(1, value)));
@@ -99,7 +99,7 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
       <details class="qst-disclosure qst-education"><summary><span>Разобраться в физике<small>Почему это работает и где применяется</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body"><h2>Что происходит</h2><p data-why></p><h3>Физический принцип</h3><p data-principle></p><h3>Практический смысл</h3><p data-practical></p><ol data-steps></ol><p data-mode-explanation></p></div></details>
     </div>
     <details class="qst-reference"><summary>Допущения, научная справка и источники</summary><div data-reference></div><h3>Коррекции по результату измерения</h3><ul>${content.corrections.map(c => `<li>${c.bits} → ${c.title}</li>`).join('')}</ul><ul>${content.sources.map(source => `<li><a href="${source.url}" target="_blank" rel="noreferrer">${source.title}</a></li>`).join('')}</ul><p>Время в учебной модели задаётся отдельно от шума. Плавные переходы иллюстрируют дискретные действия установки.</p><p data-diagnostic></p></details>
-    <footer class="qst-footer"><span>Учебная модель · три и четыре кубита</span>${legacySimulatorLink}</footer>
+    <footer class="qst-footer"><span>Учебная модель · три и четыре кубита</span></footer>
   </div>`;
   const $ = selector => host.querySelector(selector);
   const field = name => $(`[name="${name}"]`);

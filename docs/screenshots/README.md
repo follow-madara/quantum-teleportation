@@ -1,5 +1,25 @@
 # Обновлённый интерфейс лаборатории
 
+## Актуальные маршруты лаборатории
+
+Главная и четыре основных эксперимента используют общую навигацию.
+Стенд квантовой сети открывается с главной и из раздела повторителей.
+Снимки показывают исходное состояние каждого экрана, скруглённый стык линий у панели действий и ссылки внизу страницы.
+
+| Экран и маршрут | Десктоп, 1440 × 1000 | Телефон, 390 × 844 |
+| --- | --- | --- |
+| Главная · `/` | [До](current-nav/home-desktop-before.png) · [После](current-nav/home-desktop-after.png) | [До](current-nav/home-mobile-before.png) · [После](current-nav/home-mobile-after.png) |
+| Передача состояния · `/quantum-state-transfer.html?stage=3` | [До](current-nav/transfer-desktop-before.png) · [После](current-nav/transfer-desktop-after.png) | [До](current-nav/transfer-mobile-before.png) · [После](current-nav/transfer-mobile-after.png) |
+| Повторители · `/quantum-repeaters.html` | [До](current-nav/repeaters-desktop-before.png) · [После](current-nav/repeaters-desktop-after.png) | [До](current-nav/repeaters-mobile-before.png) · [После](current-nav/repeaters-mobile-after.png) |
+| Телепортация изображения · `/cv-teleportation.html` | [До](current-nav/image-desktop-before.png) · [После](current-nav/image-desktop-after.png) | [До](current-nav/image-mobile-before.png) · [После](current-nav/image-mobile-after.png) |
+| Томография · `/tomography.html` | [До](current-nav/tomography-desktop-before.png) · [После](current-nav/tomography-desktop-after.png) | [До](current-nav/tomography-mobile-before.png) · [После](current-nav/tomography-mobile-after.png) |
+| Стенд квантовой сети · `/network.html` | [До](current-nav/network-desktop-before.png) · [После](current-nav/network-desktop-after.png) | [До](current-nav/network-mobile-before.png) · [После](current-nav/network-mobile-after.png) |
+
+[Скруглённый стык у панели повторителей крупным планом](current-nav/repeaters-rounded-corner.png).
+
+Ниже сохранены снимки предыдущих версий. Упоминания симулятора Блоха и режима SVG
+относятся к историческим снимкам.
+
 ## Стыки линий, шаги протокола и меню
 
 Сравнение с `main` на коммите `5cae314`. Вертикальная линия колонки
@@ -129,8 +149,7 @@
 3D-установке. На страницах экспериментов используются та же шапка, рамка установки,
 панель действий и выделение главной кнопки. Текущая версия использует локальный Inter, нейтральный
 графит и акцент индиго. Для сравнения сохранился [предыдущий вариант главной
-с зелёным оттенком](design-test-home-sage.png). Прежний симулятор открывается по
-`/bloch-simulator.html`. В этой ветке его оформление тоже использует тёмную палитру.
+с зелёным оттенком](design-test-home-sage.png). На момент съёмки прежний симулятор открывался по `/bloch-simulator.html` и использовал ту же тёмную палитру.
 
 | Экран и состояние | До изменений | Новый экран, 1440 px | Новый экран, 390 px |
 | --- | --- | --- | --- |
