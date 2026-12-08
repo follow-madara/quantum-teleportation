@@ -53,6 +53,14 @@ try {
   await verifyMenu();
   assert.deepEqual(await page.locator('#directory a').evaluateAll(links => links.map(link => link.getAttribute('href'))),
     experimentPages.map(([href]) => href));
+  await assertLayout(320);
+  const stepsFit = await page.locator('#sequence').evaluate(sequence => {
+    const list = sequence.getBoundingClientRect();
+    const labels = [...sequence.querySelectorAll('li > span:nth-child(2)')].map(label => label.getBoundingClientRect());
+    return labels.every((rect, index) => rect.left >= list.left && rect.right <= list.right
+      && (index === 0 || rect.top >= labels[index - 1].bottom || rect.left >= labels[index - 1].right));
+  });
+  assert.ok(stepsFit, 'Protocol step labels should fit within the panel without overlaps at 320 px');
   await widthsAndScreens('home');
   await page.locator('.qst-skip').focus();
   await page.keyboard.press('Enter');
@@ -75,6 +83,29 @@ try {
   await page.locator('[data-scene] canvas').waitFor();
   await verifyMenu(experimentPages[0][1]);
   await widthsAndScreens('transfer');
+  await assertLayout(390);
+  await page.locator('[data-series-panel] > summary').click();
+  const seriesCount = page.locator('input[name="count"]');
+  const seriesError = page.locator('[data-count-error]');
+  const startSeries = page.locator('[data-action="series"]');
+  for (const invalid of ['', '0', '1.5', '5001']) {
+    await seriesCount.fill(invalid);
+    await startSeries.click();
+    assert.equal(await seriesCount.inputValue(), invalid);
+    assert.equal(await seriesCount.evaluate(input => input === document.activeElement), true);
+    assert.equal(await seriesCount.getAttribute('aria-invalid'), 'true');
+    assert.equal(await seriesCount.getAttribute('aria-describedby'), await seriesError.getAttribute('id'));
+    assert.equal(await seriesError.isVisible(), true);
+  }
+  await audit();
+  await seriesCount.fill('4');
+  assert.equal(await seriesCount.getAttribute('aria-invalid'), null);
+  assert.equal(await seriesError.isVisible(), false);
+  await startSeries.click();
+  await page.locator('[data-statistics]').waitFor();
+  assert.match(await page.locator('[data-series-summary]').textContent(), /4/);
+  await audit();
+  await assertLayout(1440);
   await page.locator('.qst-brand').click();
   assert.equal(new URL(page.url()).pathname, '/');
   await page.locator('#scene canvas').waitFor();

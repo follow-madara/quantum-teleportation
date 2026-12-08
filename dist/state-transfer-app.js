@@ -50,7 +50,7 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
         <div class="qst-scene-toolbar"><span>Лабораторная установка</span><div class="qst-views" role="group" aria-label="Ракурс камеры">${SCENE_VIEWS.map(view => `<button type="button" data-view="${view.id}" ${view.swapping ? 'data-swapping' : ''} aria-pressed="${view.id === 'overview'}">${view.label}</button>`).join('')}</div></div>
         <div class="qst-scene" data-scene></div>
         <div class="qst-scene-caption"><span data-scene-caption>Подготовьте установку</span><span>Блоки оборудования можно переключать нажатием</span></div>
-        <div class="qst-metrics"><div><span data-fidelity-label>Точность восстановления</span><strong data-fidelity>—</strong></div><div><span>Шанс регистрации</span><strong data-success-probability>100%</strong></div><div><span>Результат Алисы</span><strong data-outcome>—</strong></div><div><span>Сообщение у Боба</span><strong data-message>Ожидание</strong></div></div>
+        <div class="qst-metrics"><div><span data-fidelity-label>Точность восстановления</span><strong data-fidelity>—</strong></div><div><span>Шанс регистрации</span><strong data-success-probability>—</strong></div><div><span>Результат Алисы</span><strong data-outcome>—</strong></div><div><span>Сообщение у Боба</span><strong data-message>Ожидание</strong></div></div>
       </section>
     </div>
     <div class="qst-explore">
@@ -65,11 +65,11 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
         <details class="qst-noise"><summary>Шум и физические ограничения</summary>
           <p class="qst-muted">Параметры учебной модели</p><div class="qst-noise-grid">
           <label>Шум на кубите Боба<select name="noise" data-config>${choices([['none', 'Без шума'], ['phase', 'Дефазирование'], ['damping', 'Амплитудное затухание'], ['depolarizing', 'Деполяризация']])}</select></label>
-          <label>Сила шума p <output data-output="strength">0%</output><input type="range" name="strength" data-config min="0" max="1" step="0.01" value="0"></label>
-          <label data-quantum>Качество пары A–B <output data-output="quality">100%</output><input type="range" name="quality" data-config min="0" max="1" step="0.01" value="1"></label>
-          <label data-swapping>Качество пары C–A <output data-output="qualityCA">100%</output><input type="range" name="qualityCA" data-config min="0" max="1" step="0.01" value="1"></label>
-          <label>Потери фотона <output data-output="loss">0%</output><input type="range" name="loss" data-config min="0" max="1" step="0.01" value="0"></label>
-          <label>Эффективность одного детектора <output data-output="detector">100%</output><input type="range" name="detector" data-config min="0" max="1" step="0.01" value="1"></label>
+          <label>Сила шума p <output data-output="strength"></output><input type="range" name="strength" data-config min="0" max="1" step="0.01" value="0"></label>
+          <label data-quantum>Качество пары A–B <output data-output="quality"></output><input type="range" name="quality" data-config min="0" max="1" step="0.01" value="1"></label>
+          <label data-swapping>Качество пары C–A <output data-output="qualityCA"></output><input type="range" name="qualityCA" data-config min="0" max="1" step="0.01" value="1"></label>
+          <label>Потери фотона <output data-output="loss"></output><input type="range" name="loss" data-config min="0" max="1" step="0.01" value="0"></label>
+          <label>Эффективность одного детектора <output data-output="detector"></output><input type="range" name="detector" data-config min="0" max="1" step="0.01" value="1"></label>
           <label>Количество детекторов<input type="number" name="detectors" data-config min="1" max="4" step="1" value="2"></label>
           <label>Эффективность измерения<input type="number" name="bellEfficiency" data-config min="0" max="1" step="0.05" value="1"></label>
           <label>Длительность, условные единицы<input type="number" name="duration" data-config min="0" max="100000" value="0"></label>
@@ -87,9 +87,13 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
         <button type="button" data-action="single">Выполнить протокол автоматически</button>
       </div></details>
       <details class="qst-disclosure" data-series-panel><summary><span>Сравнить серию попыток<small>Средняя точность и статистика измерений</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body">
-        <div class="qst-run"><label>Количество попыток<input type="number" name="count" value="100" min="1" max="5000" step="1"></label><button type="button" data-action="series">Запустить серию</button></div>
+        <div class="qst-run">
+          <label>Количество попыток<input type="number" name="count" value="100" min="1" max="5000" step="1" required></label>
+          <button type="button" data-action="series">Запустить серию</button>
+          <p class="qst-run-error" id="series-count-error-${instanceId}" data-count-error hidden>Введите целое число от 1 до 5000.</p>
+        </div>
         <label class="qst-check" data-input-state><input type="checkbox" name="uniform" checked>Новое случайное состояние в каждой попытке</label>
-        <div class="qst-events" data-events aria-label="Последние события"></div>
+        <div class="qst-events" data-events role="group" aria-label="Последние события"></div>
         <section class="qst-statistics" data-statistics hidden><h2>Статистика серии</h2><p data-series-summary></p><div data-outcome-counts></div><table data-joint-table hidden><caption>Совместные исходы C и B</caption><thead><tr><th>C / B</th><th>0</th><th>1</th></tr></thead><tbody><tr><th>0</th><td data-joint-count="0">0</td><td data-joint-count="1">0</td></tr><tr><th>1</th><td data-joint-count="2">0</td><td data-joint-count="3">0</td></tr></tbody></table></section>
       </div></details>
       <details class="qst-disclosure qst-education"><summary><span>Разобраться в физике<small>Почему это работает и где применяется</small></span><span aria-hidden="true">+</span></summary><div class="qst-panel-body"><h2>Что происходит</h2><p data-why></p><h3>Физический принцип</h3><p data-principle></p><h3>Практический смысл</h3><p data-practical></p><ol data-steps></ol><p data-mode-explanation></p></div></details>
@@ -290,13 +294,17 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
       node.className = `qst-event ${event.kind}`;
       node.textContent = event.label;
       node.title = event.title;
+      node.setAttribute('role', 'img');
       node.setAttribute('aria-label', event.title);
       return node;
     }));
     $('[data-statistics]').hidden = !series;
     if (series) {
       text('[data-series-summary]', `${series.attempts} / ${series.requested} попыток · зарегистрировано ${series.successes} (${percent(series.successRate)}) · потери ${series.failures} · средняя fidelity ${percent(series.meanFidelity)} · проверок пройдено ${percent(series.verificationRate)}${series.interrupted ? ' · серия остановлена' : ''}`);
-      $('[data-outcome-counts]').innerHTML = series.outcomeCounts.map((count, i) => `<div class="qst-count"><span>${i.toString(2).padStart(quantum ? 2 : 1, '0')}</span><meter min="0" max="${Math.max(1, series.successes)}" value="${count}"></meter><span>${count}</span></div>`).join('');
+      $('[data-outcome-counts]').innerHTML = series.outcomeCounts.map((count, i) => {
+        const bits = i.toString(2).padStart(quantum ? 2 : 1, '0');
+        return `<div class="qst-count"><span>${bits}</span><meter aria-label="Число исходов ${bits}" min="0" max="${Math.max(1, series.successes)}" value="${count}"></meter><span>${count}</span></div>`;
+      }).join('');
       $('[data-joint-table]').hidden = !swapping || field('verification').value !== 'joint';
       series.jointCounts.forEach((count, i) => text(`[data-joint-count="${i}"]`, count));
     }
@@ -341,18 +349,22 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
     }
   }
 
+  const seriesCount = field('count');
+  const seriesCountError = $('[data-count-error]');
+
   async function series() {
-    const count = Number(field('count').value);
-    if (!Number.isSafeInteger(count) || count < 1 || count > 5000) {
-      field('count').focus();
-      field('count').reportValidity();
-      throw new RangeError('Invalid series size');
+    if (!seriesCount.validity.valid) {
+      seriesCountError.hidden = false;
+      seriesCount.setAttribute('aria-invalid', 'true');
+      seriesCount.setAttribute('aria-describedby', seriesCountError.id);
+      seriesCount.focus();
+      return;
     }
     experiment.reset();
     busy = 'series';
     render(experiment.snapshot);
     try {
-      await experiment.runSeries(count, {...options(), ensemble: field('uniform').checked ? 'uniform' : 'fixed'});
+      await experiment.runSeries(Number(seriesCount.value), {...options(), ensemble: field('uniform').checked ? 'uniform' : 'fixed'});
     } finally {
       busy = '';
       render(experiment.snapshot);
@@ -381,6 +393,11 @@ export function mountStateTransfer(host, {syncUrl = false} = {}) {
     } catch (reason) { error(reason); }
   }, {signal: lifecycle.signal});
   host.addEventListener('input', event => {
+    if (event.target === seriesCount && seriesCount.validity.valid && !seriesCountError.hidden) {
+      seriesCountError.hidden = true;
+      seriesCount.removeAttribute('aria-invalid');
+      seriesCount.removeAttribute('aria-describedby');
+    }
     const output = host.querySelector(`[data-output="${event.target.name}"]`);
     if (output) output.textContent = percent(Number(event.target.value));
   }, {signal: lifecycle.signal});

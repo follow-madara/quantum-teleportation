@@ -3,16 +3,7 @@
 .qst-home .intro p { color: var(--lab-muted); max-width: 56ch; font-size: 16px; line-height: 1.6; margin-top: 12px; }
 .bench { background: var(--lab-panel); border: 1px solid var(--lab-frame); border-radius: var(--lab-radius); overflow: clip; }
 .bench-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 9px 18px; background: var(--lab-toolbar); border-bottom: 1px solid var(--lab-border); }
-.bench-heading { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.bench-heading h2 { font-size: 15px; font-weight: 590; letter-spacing: -.015em; }
-.diagram-mark { position: relative; width: 24px; height: 22px; display: block; flex: 0 0 24px; color: var(--lab-muted); }
-.diagram-mark::before, .diagram-mark::after { content: ""; position: absolute; width: 10px; height: 1px; top: 10px; background: var(--lab-accent); transform-origin: center; }
-.diagram-mark::before { left: 4px; transform: rotate(-45deg); }
-.diagram-mark::after { right: 4px; transform: rotate(45deg); }
-.diagram-mark i { position: absolute; width: 6px; height: 6px; border: 1px solid var(--lab-accent); border-radius: 50%; background: var(--lab-panel); z-index: 1; }
-.diagram-mark i:nth-child(1) { top: 3px; left: 9px; }
-.diagram-mark i:nth-child(2) { top: 12px; left: 1px; }
-.diagram-mark i:nth-child(3) { top: 12px; right: 1px; }
+.bench-bar h2 { font-size: 15px; font-weight: 590; letter-spacing: -.015em; }
 .qst-home .views button { min-height: 34px; padding: 5px 11px; }
 .qst-home .views button:hover:not([aria-pressed="true"]) { color: var(--lab-ink); background: var(--lab-raised); }
 .work { display: grid; grid-template-columns: var(--lab-guide-width) minmax(0, 1fr); }
@@ -65,7 +56,7 @@
   .qst-home .intro p { font-size: 15px; margin-top: 13px; }
   .work, .directory { grid-template-columns: minmax(0,1fr); }
   .procedure { padding: 14px 17px; border-right: 0; border-bottom: 1px solid var(--lab-border); }
-  .procedure ol { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; margin-bottom: 12px; }
+  .procedure ol { grid-template-columns: repeat(5, minmax(min-content, 1fr)); gap: 4px; margin-bottom: 12px; }
   .procedure ol::before { top: 12px; left: 10%; right: 10%; width: auto; bottom: auto; height: 1px; }
   .procedure li { flex-direction: column; gap: 5px; align-items: center; text-align: center; line-height: 1.25; min-height: 0; font-size: 10px; }
   .prompt { border-top: 0; padding-top: 0; }
@@ -76,7 +67,7 @@
 }
 @media (max-width: 500px) {
   .bench-bar { display: flex; flex-wrap: wrap; padding: 10px; }
-  .bench-heading h2 { font-size: 14px; }
+  .bench-bar h2 { font-size: 14px; }
   .qst-home .views { flex: 1 0 100%; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
   .qst-home .views button { min-height: 44px; padding-inline: 4px; }
   .procedure { padding-inline: 10px; }
@@ -89,6 +80,11 @@
   .directory em { grid-row: 2; font-size: 12px; }
   .directory .arrow { grid-column: 2; grid-row: 1 / 3; }
   .footer { flex-wrap: wrap; }
+}
+@media (max-width: 360px) {
+  .procedure ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .procedure ol::before { display: none; }
+  .procedure li { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .qst-home *, .qst-home *::before, .qst-home *::after { transition: none !important; }
