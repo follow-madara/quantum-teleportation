@@ -82,6 +82,92 @@
 .lab-shell p { text-wrap: pretty; }
 .lab-shell :is(output, .result-strip, #metrics, #cvMetrics) { font-variant-numeric: tabular-nums; }
 
+:is(.qst, .lab-shell) select {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--lab-control-border);
+  border-radius: 4px;
+  color: var(--lab-ink);
+  background: var(--lab-raised);
+  font: 400 .875rem/1.5 var(--lab-font);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(.qst, .lab-shell) select:active:not(:disabled) { background: var(--lab-hover); }
+
+:is(.qst, .lab-shell) select:disabled {
+  color: var(--lab-muted);
+  cursor: default;
+}
+
+@supports (appearance: base-select) {
+  :is(.qst, .lab-shell) select:not([multiple], [size]),
+  :is(.qst, .lab-shell) select:not([multiple], [size])::picker(select) {
+    appearance: base-select;
+  }
+  :is(.qst, .lab-shell) select:not([multiple], [size]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  :is(.qst, .lab-shell) select::picker(select) {
+    inline-size: anchor-size(width);
+    max-inline-size: calc(100dvw - 16px);
+    max-block-size: min(24rem, 50dvh);
+    margin-block: 4px;
+    padding: 4px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--lab-control-border);
+    border-radius: 8px;
+    color: var(--lab-ink);
+    background: var(--lab-raised);
+    font: inherit;
+  }
+
+  :is(.qst, .lab-shell) select::picker-icon {
+    content: '';
+    flex: none;
+    inline-size: .5em;
+    block-size: .5em;
+    margin-inline-start: auto;
+    margin-block-start: -.25em;
+    border: solid var(--lab-muted);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+
+  :is(.qst, .lab-shell) select:open::picker-icon {
+    margin-block-start: .25em;
+    transform: rotate(225deg);
+  }
+  :is(.qst, .lab-shell) select:open { border-color: var(--lab-accent); }
+
+  :is(.qst, .lab-shell) select option {
+    min-block-size: 44px;
+    padding: 8px;
+    gap: 8px;
+    border-radius: 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :is(.qst, .lab-shell) select option:checked { background: var(--lab-selection); }
+  :is(.qst, .lab-shell) select option:disabled { color: var(--lab-muted); }
+  :is(.qst, .lab-shell) select option:focus-visible {
+    outline: 2px solid var(--lab-focus);
+    outline-offset: -2px;
+  }
+  :is(.qst, .lab-shell) select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+  }
+}
+
 .lab-shell :is(.lab-primary, .lab-control, .lab-modebar button) {
   min-height: 44px;
   padding: 8px 14px;
@@ -107,9 +193,18 @@
 
 @media (hover: hover) {
   .qst-header a:hover { color: var(--lab-ink); text-decoration: underline; }
+  :is(.qst, .lab-shell) select:hover:not(:disabled) { border-color: var(--lab-accent); }
   .lab-shell :is(.lab-primary, .lab-control, .lab-modebar button):hover:not(:disabled) {
     background: var(--lab-hover);
   }
+}
+
+@media (forced-colors: active) {
+  :is(.qst, .lab-shell) select:not([multiple], [size]),
+  :is(.qst, .lab-shell) select:not([multiple], [size])::picker(select) {
+    appearance: auto;
+  }
+  :is(.qst, .lab-shell) select:not([multiple], [size]) { display: inline-block; }
 }
 
 @media (max-width: 1050px) {
@@ -129,5 +224,6 @@
 }
 
 @media (max-width: 600px) {
-  .lab-shell :is(select, input[type='number'], input[type='file']) { font-size: 1rem; }
+  :is(.qst, .lab-shell) select,
+  .lab-shell :is(input[type='number'], input[type='file']) { font-size: 1rem; }
 }

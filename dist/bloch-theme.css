@@ -64,7 +64,6 @@
 #teleportationExperiment .research,
 #teleportationExperiment footer,
 #teleportationExperiment #comparison { border-color: var(--lab-border); }
-#teleportationExperiment select,
 #teleportationExperiment .presets button,
 #teleportationExperiment .outcomes button,
 #teleportationExperiment .state-choices button,
@@ -133,6 +132,10 @@
 }
 #teleportationExperiment [data-local-id='filmPlayer'],
 #teleportationExperiment [data-local-id='filmResult'] { border-color: var(--lab-border); }
+#teleportationExperiment [data-local-id='filmSpeed'] {
+  inline-size: 6.75rem;
+  font-variant-numeric: tabular-nums;
+}
 #teleportationExperiment [data-local-id='filmBits'] {
   background: var(--lab-selection);
   color: var(--lab-accent);
@@ -168,7 +171,7 @@
 @media (max-width: 600px) {
   #teleportationExperiment .legacy-toolbar { padding-block-end: 8px; }
   #teleportationExperiment .legacy-toolbar button { padding-inline: 9px; }
-  #teleportationExperiment :is(select, input[type='number']) { font-size: 1rem; }
+  #teleportationExperiment input[type='number'] { font-size: 1rem; }
   #cvPanel .legacy-cv-stations h2 { font-size: .875rem; }
 }
 

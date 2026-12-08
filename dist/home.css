@@ -2,14 +2,57 @@
 .qst-home .intro p { color: var(--lab-muted); max-width: 58ch; font-size: var(--lab-body-size); margin-block-start: 12px; }
 .qst-home .bench-bar h2 { font-size: .9375rem; font-weight: 560; }
 .qst-home .procedure h2 { font-size: 1rem; margin-block-end: 10px; }
-.procedure ol { position: relative; padding: 0; margin: 0 0 20px; display: grid; list-style: none; }
-.procedure ol::before { content: ""; position: absolute; z-index: 0; width: 1px; top: 18px; bottom: 18px; left: 12px; background: var(--lab-border); }
-.procedure li { display: flex; position: relative; align-items: center; min-height: 36px; gap: 12px; color: var(--lab-muted); font-size: 13px; }
-.marker { flex: 0 0 25px; display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid var(--lab-frame); border-radius: 50%; color: var(--lab-muted); background: var(--lab-page); font-size: .75rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.procedure ol {
+  --step-marker: 25px;
+  --step-row: 36px;
+  position: relative;
+  padding: 0;
+  margin: 0 0 20px;
+  display: grid;
+  grid-auto-rows: minmax(var(--step-row), 1fr);
+  list-style: none;
+}
+.procedure ol::before {
+  content: '';
+  position: absolute;
+  inset-block: calc(var(--step-row) / 2);
+  inset-inline-start: calc((var(--step-marker) - 1px) / 2);
+  inline-size: 1px;
+  background: var(--lab-frame);
+}
+.procedure li { display: flex; position: relative; align-items: center; gap: 12px; color: var(--lab-muted); font-size: 13px; }
+.marker {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: var(--step-marker);
+  block-size: var(--step-marker);
+  border: 1px solid var(--lab-frame);
+  border-radius: 50%;
+  color: var(--lab-muted);
+  background: var(--lab-page);
+  font-size: .75rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
 .procedure li[aria-current="step"] { color: var(--lab-ink); font-weight: 590; }
 .procedure li[aria-current="step"] .marker { color: var(--lab-page); border-color: var(--lab-ink); background: var(--lab-ink); }
 .procedure li[data-completed="true"] .marker { color: var(--lab-positive); background: var(--lab-selection); border-color: var(--lab-selection-border); font-size: 0; }
-.procedure li[data-completed="true"] .marker::after { content: ""; width: 8px; height: 4px; border: solid currentColor; border-width: 0 0 1px 1px; transform: translateY(-1px) rotate(-45deg); }
+.procedure li[data-completed="true"] .marker::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: 12px;
+  block-size: 10px;
+  background: currentColor;
+  clip-path: polygon(0 52%, 12% 38%, 38% 68%, 88% 8%, 100% 22%, 38% 94%);
+  forced-color-adjust: none;
+}
+@media (forced-colors: active) {
+  .procedure li[data-completed="true"] .marker::after { color: CanvasText; }
+}
 .prompt { border-top: 1px solid var(--lab-border); padding-top: 14px; }
 .qst-home .prompt p { min-height: 3.5em; color: var(--lab-muted); font-size: 13px; line-height: 1.55; margin-bottom: 12px; }
 .qst-home .reset { color: var(--lab-muted); background: none; border: 0; padding: 4px 0; min-height: 42px; text-decoration: underline; text-underline-offset: 3px; }
@@ -40,10 +83,33 @@
 }
 @media (max-width: 800px) {
   .directory { grid-template-columns: minmax(0, 1fr); }
-  .procedure { padding-inline-start: 0; border-inline-start: 0; }
-  .procedure ol { grid-template-columns: repeat(5, minmax(min-content, 1fr)); gap: 4px; margin-bottom: 12px; }
-  .procedure ol::before { top: 12px; left: 10%; right: 10%; width: auto; bottom: auto; height: 1px; }
-  .procedure li { flex-direction: column; gap: 5px; align-items: center; text-align: center; line-height: 1.25; min-height: 0; font-size: 10px; }
+  .procedure ol {
+    --step-gap: 4px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    gap: var(--step-gap);
+    margin-bottom: 12px;
+  }
+  .procedure ol::before { content: none; }
+  .procedure li {
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+    text-align: center;
+    line-height: 1.25;
+    font-size: 10px;
+  }
+  .procedure li > span:nth-child(2) { max-inline-size: 100%; overflow-wrap: anywhere; }
+  .procedure li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    inset-block-start: calc((var(--step-marker) - 1px) / 2);
+    inset-inline-start: 50%;
+    block-size: 1px;
+    inline-size: calc(100% + var(--step-gap));
+    background: var(--lab-frame);
+  }
+  .procedure .marker { z-index: 1; }
   .prompt { border-top: 0; padding-top: 0; }
   .qst-home .prompt p { min-height: 3.1em; margin-bottom: 8px; }
   .stage .qst-scene { height: 290px; }
@@ -62,8 +128,8 @@
   .footer { flex-wrap: wrap; }
 }
 @media (max-width: 360px) {
-  .procedure ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .procedure ol::before { display: none; }
+  .procedure ol { --step-gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .procedure li:nth-child(3)::before { content: none; }
   .procedure li { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,22 @@
 # Обновлённый интерфейс лаборатории
 
+## Стыки линий, шаги протокола и меню
+
+Сравнение с `main` на коммите `5cae314`. Вертикальная линия колонки
+стыкуется с верхним разделителем, линии шагов проходят через центры
+маркеров, галочки выровнены в кружках. Для экранов с выпадающими списками
+исходный снимок показывает закрытое поле, итоговый — раскрытое меню Chromium.
+
+| Экран и маршрут | Состояние | Десктоп, 1440 × 1000 | Телефон, 390 × 844 |
+| --- | --- | --- | --- |
+| Главная · `/` | Первые два шага пройдены, активна отправка | [До](lab-polish/home-desktop-before.png) · [После](lab-polish/home-desktop-after.png) | [До](lab-polish/home-mobile-before.png) · [После](lab-polish/home-mobile-after.png) |
+| Повторители · `/quantum-repeaters.html` | Первый уровень, меню выбора уровня | [До](lab-polish/repeaters-desktop-before.png) · [После](lab-polish/repeaters-desktop-after.png) | [До](lab-polish/repeaters-mobile-before.png) · [После](lab-polish/repeaters-mobile-after.png) |
+| Передача состояния · `/quantum-state-transfer.html?stage=3` | Меню выбора сценария | [До](lab-polish/transfer-desktop-before.png) · [После](lab-polish/transfer-desktop-after.png) | [До](lab-polish/transfer-mobile-before.png) · [После](lab-polish/transfer-mobile-after.png) |
+| Томография · `/tomography.html` | Меню выбора картинки | [До](lab-polish/tomography-desktop-before.png) · [После](lab-polish/tomography-desktop-after.png) | [До](lab-polish/tomography-mobile-before.png) · [После](lab-polish/tomography-mobile-after.png) |
+| Симулятор Блоха · `/bloch-simulator.html` | Меню скорости воспроизведения | [До](lab-polish/bloch-desktop-before.png) · [После](lab-polish/bloch-desktop-after.png) | [До](lab-polish/bloch-mobile-before.png) · [После](lab-polish/bloch-mobile-after.png) |
+| Телепортация изображения · `/cv-teleportation.html` | Стык линии колонки с разделителем | [До](lab-polish/image-desktop-before.png) · [После](lab-polish/image-desktop-after.png) | [До](lab-polish/image-mobile-before.png) · [После](lab-polish/image-mobile-after.png) |
+| Стенд квантовой сети · `/network.html` | Стык линии колонки с разделителем | [До](lab-polish/network-desktop-before.png) · [После](lab-polish/network-desktop-after.png) | [До](lab-polish/network-mobile-before.png) · [После](lab-polish/network-mobile-after.png) |
+
 ## Единый дизайн лаборатории
 
 Сравнение с `test/changelog-monochrome` на коммите `ce6f4e7`. Референс
